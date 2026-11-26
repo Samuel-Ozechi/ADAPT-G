@@ -6,4 +6,6 @@ __pycache__/
 .coverage
 *.egg-info/
 build/
-dist/
+dist/.venv/
+data/raw/
+*.csv
