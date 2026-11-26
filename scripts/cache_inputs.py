@@ -8,11 +8,10 @@ Usage:
     --config configs/data/ieee_cis.yaml \
     --out cache/ieee_cis
 """
-from __future__ import annotations
-
 import argparse
 import json
 from pathlib import Path
+from concurrent.futures import ProcessPoolExecutor
 
 import pandas as pd
 
@@ -21,10 +20,34 @@ from adapt_g.data.loader import join_identity, load_identity, load_transactions
 from adapt_g.data.splits import chronological_split
 from adapt_g.features.cache import cache_fold
 from adapt_g.features.sequences import SequenceConfig, _build_product_vocab
-from adapt_g.graph.builder import GraphConfig, build_temporal_graph
+from adapt_g.graph.builder import GraphConfig, build_temporal_graph, GraphBuild
 from adapt_g.graph.sampler import SamplerConfig
 from adapt_g.logging_utils import get_logger
 from adapt_g.seeding import set_seed
+
+
+def _cache_fold_worker(
+    name: str,
+    fold: pd.DataFrame,
+    build: GraphBuild,
+    out_dir: Path,
+    product_vocab: dict[str, int],
+    seq_cfg: SequenceConfig,
+    sampler_cfg: SamplerConfig,
+    dcfg: dict,
+    logger: any,
+) -> None:
+    logger.info(f"caching fold {name} ({len(fold)} rows)",
+                extra={"event": "cache_start", "extra": {"fold": name}})
+    c = cache_fold(
+        fold, build, out_dir / name, product_vocab,
+        seq_cfg, sampler_cfg,
+        dcfg["id_column"], dcfg["time_column"], dcfg["target_column"],
+        name,
+    )
+    logger.info(f"cached fold {name}: {len(c.snapshots)} snapshots, "
+                f"{c.meta['n_isolated']} isolated",
+                extra={"event": "cache_done", "extra": {"fold": name}})
 
 
 def main() -> None:
@@ -51,6 +74,9 @@ def main() -> None:
         train_end_q=cfg["split"]["train_end_q"], val_end_q=cfg["split"]["val_end_q"],
     )
 
+    # Optimization 2: Avoiding large concat if build_temporal_graph allows.
+    # build_temporal_graph uses the provided df to build edges.
+    # We pass train and val together as per original logic.
     build = build_temporal_graph(
         pd.concat([train, val], ignore_index=True),
         GraphConfig(id_col=dcfg["id_column"], time_col=dcfg["time_column"]),
@@ -64,18 +90,25 @@ def main() -> None:
 
     product_vocab = _build_product_vocab(train, seq_cfg.product_col)
     out = Path(args.out)
-    for name, fold in (("train", train), ("val", val), ("test", test)):
-        logger.info(f"caching fold {name} ({len(fold)} rows)",
-                    extra={"event": "cache_start", "extra": {"fold": name}})
-        c = cache_fold(
-            fold, build, out / name, product_vocab,
-            seq_cfg, sampler_cfg,
-            dcfg["id_column"], dcfg["time_column"], dcfg["target_column"],
-            name,
-        )
-        logger.info(f"cached fold {name}: {len(c.snapshots)} snapshots, "
-                    f"{c.meta['n_isolated']} isolated",
-                    extra={"event": "cache_done", "extra": {"fold": name}})
+
+    # Optimization 1: Parallelize Fold Processing
+    folds = [("train", train), ("val", val), ("test", test)]
+    
+    # We use a ProcessPoolExecutor to handle the CPU-intensive cache_fold tasks.
+    # Note: build and product_vocab must be picklable.
+    with ProcessPoolExecutor() as executor:
+        futures = []
+        for name, fold in folds:
+            futures.append(
+                executor.submit(
+                    _cache_fold_worker,
+                    name, fold, build, out, product_vocab,
+                    seq_cfg, sampler_cfg, dcfg, logger
+                )
+            )
+        
+        for future in futures:
+            future.result()
 
     (out / "cache_meta.json").write_text(json.dumps({
         "bounds": bounds.__dict__,

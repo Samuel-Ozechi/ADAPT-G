@@ -41,6 +41,6 @@ def join_identity(
     if id_col != "TransactionID":
         if id_col not in txn.columns or id_col not in identity.columns:
             raise ValueError(f"Join key {id_col!r} must exist in both tables")
-    out = txn.merge(identity, on=id_col, how="left", suffixes=("", "_id"))
-    out["has_identity"] = out[id_col].isin(identity[id_col]).astype("int8")
+    out = txn.merge(identity, on=id_col, how="left", suffixes=("", "_id")).copy()
+    out = out.assign(has_identity=out[id_col].isin(identity[id_col]).astype("int8"))
     return out
