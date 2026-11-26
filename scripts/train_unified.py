@@ -161,7 +161,10 @@ def _warmstart_encoders(model: UnifiedAdaptG, refs: dict, logger) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/base.yaml")
+    ap.add_argument(
+        "--config", action="append", default=None,
+        help="YAML config to load; repeat to deep-merge configs in order",
+    )
     ap.add_argument("--extra-config", action="append", default=[])
     ap.add_argument("--cache-dir", default="cache/ieee_cis")
     ap.add_argument("--variant", choices=["end_to_end", "warmstart"], default="end_to_end")
@@ -170,7 +173,9 @@ def main() -> None:
     ap.add_argument("--lr", type=float, default=1e-3)
     args = ap.parse_args()
 
-    cfg = load_config(args.config, *args.extra_config)
+    config_paths = args.config or ["configs/base.yaml"]
+    config_paths.extend(args.extra_config)
+    cfg = load_config(*config_paths)
     seed = int(cfg["project"]["seed"])
     set_seed(seed)
     torch.manual_seed(seed)
