@@ -50,10 +50,6 @@ def _load_frozen_refs(path: str = "configs/frozen_references.json") -> dict:
                 f"frozen reference missing for '{name}'. "
                 "All three Tier-2 components must be frozen before AG-010."
             )
-        if not Path(refs[name]["preds_dir"]).exists():
-            raise FileNotFoundError(
-                f"preds for '{name}' missing: {refs[name]['preds_dir']}"
-            )
     return refs
 
 
