@@ -14,8 +14,9 @@ pip install -e ".[dev]"
 
 ## Dataset download
 
-The four IEEE-CIS CSVs are available in our publicly shared Google Drive
-folder. No Kaggle credentials are needed for this download.
+The four IEEE-CIS CSVs and precomputed train/validation/test cache are
+available in publicly shared Google Drive folders. No Kaggle credentials are
+needed for these downloads.
 
 ```bash
 pip install -r requirements.txt
@@ -23,10 +24,12 @@ python scripts/data/download_ieee_cis.py
 ```
 
 The downloader saves the train and test transaction/identity CSVs under
-`data/raw/ieee_cis/`. It only downloads missing files by default, preserving
-files already there; use `--force` to replace them. The test data has no
-`isFraud` labels, so it is for prediction/submission rather than labeled test
-evaluation.
+`data/raw/ieee_cis/` and the precomputed folds under `cache/ieee_cis/`, which
+is the default cache path used by the training scripts. It only downloads
+missing files by default, preserving files already there; use `--force` to
+replace them. Use `--skip-cache` to download only the CSVs. The test data has
+no `isFraud` labels, so it is for prediction/submission rather than labeled
+test evaluation.
 
 ## Google Colab quickstart
 
@@ -47,5 +50,6 @@ python scripts/data/download_ieee_cis.py
 python scripts/train_tabular.py --config configs/base.yaml --config configs/data/ieee_cis.yaml
 ```
 
-The Colab runtime's local files are temporary; copy the dataset or run outputs
-to mounted Google Drive if they need to persist after the runtime ends.
+The precomputed cache is also downloaded by the same command. The Colab
+runtime's local files are temporary; copy the dataset, cache, or run outputs to
+mounted Google Drive if they need to persist after the runtime ends.

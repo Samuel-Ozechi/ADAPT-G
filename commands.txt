@@ -1,0 +1,24 @@
+python scripts/train_unified.py \
+  --config configs/base.yaml \
+  --config configs/data/ieee_cis.yaml \
+  --cache-dir cache/ieee_cis \
+  --variant end_to_end \
+  --epochs 10 --batch-size 256 --lr 1e-3
+
+
+
+# 1. Loss decreased monotonically
+python -c "
+import json
+d = json.load(open('runs/<unified_run_id>/loss_balance_report.json'))
+for e in d:
+    print(f\"epoch {e['epoch']}: loss={e['mean_loss']:.4f} grads={e['grad_norms']}\")
+"
+
+
+python scripts/train_unified.py \
+  --config configs/base.yaml \
+  --config configs/data/ieee_cis.yaml \
+  --cache-dir cache/ieee_cis \
+  --variant warmstart \
+  --epochs 10 --batch-size 256 --lr 1e-3

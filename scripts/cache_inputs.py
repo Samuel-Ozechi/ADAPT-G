@@ -1,6 +1,7 @@
 """AG-010: cache (sequence, snapshot) inputs for train/val/test.
 
-Run once. Subsequent unified training loads from cache.
+Run once. Subsequent unified training loads snapshots, sequences, and aligned
+per-row IDs, labels, and timestamps from the generated cache.
 
 Usage:
   python scripts/cache_inputs.py \

@@ -8,7 +8,10 @@ Cache layout per fold:
   <cache_dir>/<fold>/
       snapshots.pkl        list[SampledSubgraph]
       sequences.npz        seq, mask, cur arrays
-      meta.json            ids, y, n_rows, timestamps, config hashes
+    ids.npy              transaction IDs
+    y.npy                labels
+    dt.npy               transaction timestamps
+    meta.json            n_rows, config hashes, and summary statistics
 """
 from __future__ import annotations
 
@@ -33,6 +36,7 @@ class CachedFold:
     cur: np.ndarray          # (n, 4)
     ids: np.ndarray          # (n,)
     y: np.ndarray            # (n,)
+    dt: np.ndarray          # (n,)
     meta: dict
 
 
@@ -70,8 +74,12 @@ def cache_fold(
 
     ids = df[id_col].to_numpy()
     y = df[target_col].astype(int).to_numpy()
+    dt = df[time_col].to_numpy()
 
     np.savez_compressed(out_dir / "sequences.npz", seq=seq, mask=mask, cur=cur)
+    np.save(out_dir / "ids.npy", ids)
+    np.save(out_dir / "y.npy", y)
+    np.save(out_dir / "dt.npy", dt)
     with open(out_dir / "snapshots.pkl", "wb") as f:
         pickle.dump(snapshots, f, protocol=pickle.HIGHEST_PROTOCOL)
 
@@ -91,7 +99,8 @@ def cache_fold(
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=2))
 
     return CachedFold(
-        snapshots=snapshots, seq=seq, mask=mask, cur=cur, ids=ids, y=y, meta=meta,
+        snapshots=snapshots, seq=seq, mask=mask, cur=cur,
+        ids=ids, y=y, dt=dt, meta=meta,
     )
 
 
@@ -109,7 +118,8 @@ def load_cached_fold(cache_dir: Path, fold_name: str) -> CachedFold:
     return CachedFold(
         snapshots=snapshots,
         seq=npz["seq"], mask=npz["mask"], cur=npz["cur"],
-        ids=np.array([]),   # ids stored separately in predictions
-        y=np.array([]),
+        ids=np.load(fold_dir / "ids.npy"),
+        y=np.load(fold_dir / "y.npy"),
+        dt=np.load(fold_dir / "dt.npy"),
         meta=meta,
     )

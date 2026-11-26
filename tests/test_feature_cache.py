@@ -5,6 +5,7 @@ from adapt_g.features.cache import cache_fold, load_cached_fold
 from adapt_g.features.sequences import SequenceConfig, _build_product_vocab
 from adapt_g.graph.builder import GraphBuild
 from adapt_g.graph.sampler import SamplerConfig
+from adapt_g.models.unified.dataset import UnifiedDataset
 
 
 def test_cache_fold_uses_current_sequence_builder_signature(tmp_path):
@@ -35,7 +36,23 @@ def test_cache_fold_uses_current_sequence_builder_signature(tmp_path):
     assert cached.seq.shape == (3, 2, 4)
     assert cached.mask.shape == (3, 2)
     assert cached.cur.shape == (3, 4)
+    assert np.array_equal(cached.ids, fold["TransactionID"].to_numpy())
+    assert np.array_equal(cached.y, fold["isFraud"].to_numpy())
+    assert np.array_equal(cached.dt, fold["TransactionDT"].to_numpy())
     assert np.array_equal(cached.mask.sum(axis=1), np.array([0, 1, 2]))
+    fold_dir = tmp_path / "train"
+    assert np.array_equal(np.load(fold_dir / "ids.npy"), cached.ids)
+    assert np.array_equal(np.load(fold_dir / "y.npy"), cached.y)
+    assert np.array_equal(np.load(fold_dir / "dt.npy"), cached.dt)
+
     reloaded = load_cached_fold(tmp_path, "train")
     assert reloaded.seq.shape == cached.seq.shape
+    assert np.array_equal(reloaded.ids, cached.ids)
+    assert np.array_equal(reloaded.y, cached.y)
+    assert np.array_equal(reloaded.dt, cached.dt)
     assert reloaded.meta["sequence_config"]["max_len"] == 2
+
+    dataset = UnifiedDataset(tmp_path, "train")
+    assert dataset[1]["id"] == 2
+    assert dataset[1]["label"] == 1
+    assert dataset[1]["dt"] == 20.0
