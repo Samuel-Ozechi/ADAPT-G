@@ -60,7 +60,7 @@ def _train_one_epoch(model, loader, optimiser, loss_fn, device, k_hops):
     branch_grad_norms = {"temporal": [], "graph": [], "fusion": [], "head": []}
     batch_losses = []
 
-    for batch in loader:
+    for batch_idx, batch in enumerate(loader):
         seq = batch["seq"].to(device)
         mask = batch["mask"].to(device)
         cur = batch["cur"].to(device)
@@ -69,11 +69,60 @@ def _train_one_epoch(model, loader, optimiser, loss_fn, device, k_hops):
         gnn_adj = batch["gnn_adj"].to(device)
         gnn_root = batch["gnn_root"].to(device)
 
+        checked_inputs = (("seq", seq), ("cur", cur), ("gnn_X", gnn_X), ("labels", y))
+        input_finiteness = torch.stack([
+            torch.isfinite(tensor).all() for _, tensor in checked_inputs
+        ])
+        if not input_finiteness.all():
+            for name, tensor in checked_inputs:
+                if not torch.isfinite(tensor).all():
+                    bad_rows = torch.where(
+                        ~torch.isfinite(tensor).reshape(len(y), -1).all(dim=1)
+                    )[0]
+                    bad_ids = [batch["ids"][i] for i in bad_rows[:10].tolist()]
+                    raise FloatingPointError(
+                        f"non-finite {name} input in batch {batch_idx}; "
+                        f"affected transaction IDs (up to 10): {bad_ids}"
+                    )
+
         logits = model(seq, mask, cur, gnn_X, gnn_adj, gnn_root)
+        if not torch.isfinite(logits).all():
+            with torch.no_grad():
+                temporal = model._encode_temporal(seq, mask, cur)
+                graph = model._encode_graph(gnn_X, gnn_adj, gnn_root)
+                fused = model._fuse(temporal, graph)
+                hidden = model.fusion(fused)
+            bad_rows = torch.where(~torch.isfinite(logits))[0]
+            bad_ids = [batch["ids"][i] for i in bad_rows[:10].tolist()]
+            raise FloatingPointError(
+                f"non-finite logits in batch {batch_idx}; "
+                f"temporal_finite={bool(torch.isfinite(temporal).all())}, "
+                f"graph_finite={bool(torch.isfinite(graph).all())}, "
+                f"fusion_finite={bool(torch.isfinite(hidden).all())}; "
+                f"affected transaction IDs (up to 10): {bad_ids}"
+            )
         loss = loss_fn(logits, y)
+        if not torch.isfinite(loss):
+            raise FloatingPointError(f"non-finite loss in batch {batch_idx}")
 
         optimiser.zero_grad()
         loss.backward()
+        parameters_with_grad = [
+            (name, parameter) for name, parameter in model.named_parameters()
+            if parameter.grad is not None
+        ]
+        finite_gradients = torch.stack([
+            torch.isfinite(parameter.grad).all()
+            for _, parameter in parameters_with_grad
+        ])
+        if not finite_gradients.all():
+            bad_gradients = [
+                name for name, parameter in parameters_with_grad
+                if not torch.isfinite(parameter.grad).all()
+            ]
+            raise FloatingPointError(
+                f"non-finite gradients in batch {batch_idx}: {bad_gradients}"
+            )
 
         # Capture per-branch gradient norms before optimiser step.
         for name, module in (
