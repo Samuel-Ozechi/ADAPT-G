@@ -49,7 +49,8 @@ class TemporalTransformer(nn.Module):
 
     Architecture:
     - Linear projection of step features -> d_model
-    - Positional encoding + TransformerEncoder (masked)
+    - Positional encoding + LayerNorm
+    - TransformerEncoder (masked)
     - Masked mean pooling over real steps
     - Concat with current-feature MLP embedding
     - Linear classifier -> scalar logit
@@ -60,6 +61,7 @@ class TemporalTransformer(nn.Module):
         self.cfg = cfg
         self.step_proj = nn.Linear(cfg.n_step_features, cfg.d_model)
         self.pos = _PositionalEncoding(cfg.d_model, cfg.max_len)
+        self.norm = nn.LayerNorm(cfg.d_model)
         encoder_layer = nn.TransformerEncoderLayer(
             d_model=cfg.d_model, nhead=cfg.n_heads, dim_feedforward=cfg.d_ff,
             dropout=cfg.dropout, batch_first=True, activation="gelu",
@@ -83,6 +85,7 @@ class TemporalTransformer(nn.Module):
         # seq: (B, L, F_step); mask: (B, L) bool, True at real positions
         x = self.step_proj(seq)                      # (B, L, d)
         x = self.pos(x)
+        x = self.norm(x)
         # TransformerEncoder's src_key_padding_mask expects True at pad positions.
         pad_mask = ~mask
         x = x.masked_fill(pad_mask.unsqueeze(-1), 0.0)

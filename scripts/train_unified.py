@@ -107,6 +107,10 @@ def _train_one_epoch(model, loader, optimiser, loss_fn, device, k_hops):
 
         optimiser.zero_grad()
         loss.backward()
+        
+        # Gradient clipping to mitigate instability from warmstart
+        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+        
         parameters_with_grad = [
             (name, parameter) for name, parameter in model.named_parameters()
             if parameter.grad is not None
@@ -170,8 +174,8 @@ def _predict(model, loader, device):
 
 def _warmstart_encoders(model: UnifiedAdaptG, refs: dict, logger) -> None:
     """Load AG-007 and AG-009 weights into the unified encoders. Leaves all params unfrozen."""
-    temporal_path = Path(refs["transformer"]["preds_dir"]).parent / "temporal_model.pt"
-    gnn_path = Path(refs["gnn"]["preds_dir"]).parent / "gnn_model.pt"
+    temporal_path = Path(refs["transformer"]["preds_dir"]) / "temporal_model.pt"
+    gnn_path = Path(refs["gnn"]["preds_dir"]) / "gnn_model.pt"
 
     if not temporal_path.exists():
         raise FileNotFoundError(f"missing temporal checkpoint: {temporal_path}")
@@ -274,14 +278,15 @@ def main() -> None:
 
     # Training loop.
     balance_log = []
-    for epoch in range(args.epochs):
-        train_stats = _train_one_epoch(model, train_loader, optimiser, loss_fn, device, k_hops)
-        balance_log.append({"epoch": epoch + 1, **train_stats})
-        logger.info(
-            f"epoch {epoch+1}/{args.epochs} loss={train_stats['mean_loss']:.4f} "
-            f"grad_norms={train_stats['grad_norms']}",
-            extra={"run_id": run_id, "event": "epoch_end"},
-        )
+    with torch.autograd.detect_anomaly():
+        for epoch in range(args.epochs):
+            train_stats = _train_one_epoch(model, train_loader, optimiser, loss_fn, device, k_hops)
+            balance_log.append({"epoch": epoch + 1, **train_stats})
+            logger.info(
+                f"epoch {epoch+1}/{args.epochs} loss={train_stats['mean_loss']:.4f} "
+                f"grad_norms={train_stats['grad_norms']}",
+                extra={"run_id": run_id, "event": "epoch_end"},
+            )
 
     # Predict all folds.
     s_tr, ids_tr, y_tr = _predict(model, train_loader, device)
