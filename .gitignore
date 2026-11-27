@@ -12,3 +12,4 @@ data/raw/
 cache/
 *.npz
 *.pkl
+.vscode/

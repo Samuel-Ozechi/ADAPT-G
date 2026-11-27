@@ -22,3 +22,20 @@ python scripts/train_unified.py \
   --cache-dir cache/ieee_cis \
   --variant warmstart \
   --epochs 10 --batch-size 256 --lr 1e-3
+
+
+
+
+
+  (.venv) samuel@optimusprime:~/ADAPT-G$ python scripts/train_unified.py \
+  --config configs/base.yaml \
+  --config configs/data/ieee_cis.yaml \
+  --cache-dir cache/ieee_cis \
+  --variant end_to_end \
+  --epochs 10 --batch-size 256 --lr 1e-3
+{"ts": "2026-11-27T12:43:49.217515+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "frozen refs loaded: baseline=baseline-2026-11-13-104140-4a00ae, transformer=transformer-2026-11-13-131620-b6fb3a, gnn=gnn-2026-11-19-105931-e3398d", "run_id": "unified-2026-11-27-124349-85ffbb"}
+{"ts": "2026-11-27T12:44:35.147434+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "datasets: train=472432 val=59054 test=59054", "run_id": "unified-2026-11-27-124349-85ffbb"}
+{"ts": "2026-11-27T12:44:35.247337+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "params before warmstart: 109825", "run_id": "unified-2026-11-27-124349-85ffbb"}
+{"ts": "2026-11-27T12:48:21.549088+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 1/10 loss=nan grad_norms={'temporal': nan, 'graph': nan, 'fusion': nan, 'head': nan}", "run_id": "unified-2026-11-27-124349-85ffbb", "event": "epoch_end"}
+{"ts": "2026-11-27T12:51:52.672648+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 2/10 loss=nan grad_norms={'temporal': nan, 'graph': nan, 'fusion': nan, 'head': nan}", "run_id": "unified-2026-11-27-124349-85ffbb", "event": "epoch_end"}
+{"ts": "2026-11-27T12:55:23.748758+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 3/10 loss=nan grad_norms={'temporal': nan, 'graph': nan, 'fusion': nan, 'head': nan}", "run_id": "unified-2026-11-27-124349-85ffbb", "event": "epoch_end"}
