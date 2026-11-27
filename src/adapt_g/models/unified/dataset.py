@@ -16,6 +16,25 @@ from torch.utils.data import Dataset
 from adapt_g.graph.sampler import SampledSubgraph
 from adapt_g.models.gnn import collate_snapshots
 
+_LFS_POINTER_PREFIX = b"version https://git-lfs.github.com/spec/v1"
+
+
+def _find_lfs_pointers(fold_dir: Path) -> list[str]:
+    pointer_files = []
+    for name in (
+        "snapshots.pkl",
+        "sequences.npz",
+        "ids.npy",
+        "y.npy",
+        "dt.npy",
+    ):
+        path = fold_dir / name
+        if path.is_file():
+            with path.open("rb") as file:
+                if file.read(len(_LFS_POINTER_PREFIX)).startswith(_LFS_POINTER_PREFIX):
+                    pointer_files.append(name)
+    return pointer_files
+
 
 class UnifiedDataset(Dataset):
     """Yields one example: (seq, mask, cur, sg, dt_t, label, transaction_id).
@@ -28,6 +47,14 @@ class UnifiedDataset(Dataset):
         fold_dir = cache_dir / fold
         if not fold_dir.exists():
             raise FileNotFoundError(f"cached fold not found: {fold_dir}")
+        pointer_files = _find_lfs_pointers(fold_dir)
+        if pointer_files:
+            raise RuntimeError(
+                f"Cache files in {fold_dir} are Git LFS pointer stubs, not data: "
+                f"{', '.join(pointer_files)}. Download the real cache files with "
+                "`python scripts/data/download_ieee_cis.py` or rebuild them with "
+                "`python scripts/cache_inputs.py`."
+            )
 
         with open(fold_dir / "snapshots.pkl", "rb") as f:
             self.snapshots: list[SampledSubgraph] = pickle.load(f)

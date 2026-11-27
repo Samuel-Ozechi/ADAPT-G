@@ -1,11 +1,24 @@
 import numpy as np
 import pandas as pd
+import pytest
 
 from adapt_g.features.cache import cache_fold, load_cached_fold
 from adapt_g.features.sequences import SequenceConfig, _build_product_vocab
 from adapt_g.graph.builder import GraphBuild
 from adapt_g.graph.sampler import SamplerConfig
 from adapt_g.models.unified.dataset import UnifiedDataset
+
+
+def test_unified_dataset_rejects_lfs_pointer_cache(tmp_path):
+    fold_dir = tmp_path / "train"
+    fold_dir.mkdir()
+    (fold_dir / "snapshots.pkl").write_bytes(
+        b"version https://git-lfs.github.com/spec/v1\n"
+        b"oid sha256:0000\nsize 100\n"
+    )
+
+    with pytest.raises(RuntimeError, match="Git LFS pointer stubs"):
+        UnifiedDataset(tmp_path, "train")
 
 
 def test_cache_fold_uses_current_sequence_builder_signature(tmp_path):
