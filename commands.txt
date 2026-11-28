@@ -1,89 +1,20 @@
-python scripts/train_unified.py \
-
+((.venv) ) apple@apples-MacBook-Pro ADAPT-G % python scripts/evaluate_uncertainty.py \
   --config configs/base.yaml \
   --config configs/data/ieee_cis.yaml \
   --cache-dir cache/ieee_cis \
-  --variant end_to_end \
-  --epochs 20 --batch-size 256 --lr 3e-4 \
-  --pos-weight 3.0 --weight-decay 1e-4 \
-  --label-smoothing 0.05 --patience 3
+  --unified-run runs/unified-2026-11-28-153756-3fbb8b \
+  --n-samples 20
 
-
-
-# 1. Loss + val PR trajectory
-python -c "
+  python -c "
 import json
-d = json.load(open('runs/<new_run_id>/loss_balance_report.json'))
-for e in d:
-    print(f\"ep {e['epoch']}: loss={e['mean_loss']:.4f} val_pr={e['val_pr_auc']:.4f} \"
-          f\"grads={e['grad_norms']}\")
+r = json.load(open('runs/<ag011_run_id>/uncertainty_analysis.json'))
+print('MC error-detection AUROC:', r['mc_dropout']['error_detection']['error_auroc'])
+print('MC Brier:', r['mc_dropout']['calibration']['brier'])
+print('Det Brier:', r['deterministic']['calibration']['brier'])
+print('Brier delta (MC - det):', r['comparison']['brier_delta'])
+print('ECE delta (MC - det):', r['comparison']['ece_delta'])
+print()
+print('Selective prediction (MC):')
+for row in r['mc_dropout']['selective_prediction']['coverage_rows']:
+    print(f\"  coverage={row['coverage']:.2f}: precision={row['precision']:.4f} recall={row['recall']:.4f}\")
 "
-
-# 2. Test metrics (both rules)
-python -c "
-import json
-for rule in ['max_f1', 'top5pct']:
-    u = json.load(open(f'runs/<new_run_id>/evaluation/unified/{rule}/evaluation_report.json'))
-    print(f'{rule}: test PR-AUC={u[\"test\"][\"ranking\"][\"pr_auc\"]:.4f} '
-          f'ROC-AUC={u[\"test\"][\"ranking\"][\"roc_auc\"]:.4f} '
-          f'precision={u[\"test\"][\"operational\"][\"precision\"]:.4f} '
-          f'recall={u[\"test\"][\"operational\"][\"recall\"]:.4f}')
-"
-
-# 3. Cost + best epoch
-cat runs/<new_run_id>/unified_cost_report.json
-
-
-
-  (.venv) samuel@optimusprime:~/ADAPT-G$ python scripts/train_unified.py   --config configs/base.yaml   --config configs/data/ieee_cis.yaml   --cache-dir cach
-e/ieee_cis   --variant end_to_end   --epochs 20 --batch-size 256 --lr 3e-4   --pos-weight 3.0 --weight-decay 1e-4   --label-smoothing 0.05 --patience 3
-{"ts": "2026-11-28T15:38:42.256496+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "datasets: train=472432 val=59054 test=59054", "run_id": "unified-2026-11-28-153756-3fbb8b"}
-{"ts": "2026-11-28T15:38:42.368570+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "params: 28545", "run_id": "unified-2026-11-28-153756-3fbb8b"}
-{"ts": "2026-11-28T15:42:51.145494+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 1/20 loss=0.5401 val_pr=0.0793 grads={'temporal': 0.08128243651067513, 'graph': 0.13251203954227891, 'fusion': 0.18406126677247323, 'head': 0.32180974357645403}", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "epoch_end"}
-{"ts": "2026-11-28T15:42:51.147163+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "  new best val PR-AUC 0.0793", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "new_best"}
-{"ts": "2026-11-28T15:46:46.121471+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 2/20 loss=0.4762 val_pr=0.0978 grads={'temporal': 0.06362756045246629, 'graph': 0.06518376845148022, 'fusion': 0.11542825747123907, 'head': 0.19037810657758625}", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "epoch_end"}
-{"ts": "2026-11-28T15:46:46.123282+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "  new best val PR-AUC 0.0978", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "new_best"}
-{"ts": "2026-11-28T15:50:38.769353+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 3/20 loss=0.4721 val_pr=0.1038 grads={'temporal': 0.0631464444593257, 'graph': 0.04510421106311314, 'fusion': 0.09776506190342608, 'head': 0.16336091821720644}", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "epoch_end"}
-{"ts": "2026-11-28T15:50:38.770994+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "  new best val PR-AUC 0.1038", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "new_best"}
-{"ts": "2026-11-28T15:54:32.384829+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 4/20 loss=0.4703 val_pr=0.1045 grads={'temporal': 0.06072069442692744, 'graph': 0.03888099806893815, 'fusion': 0.08485063853575762, 'head': 0.1364570389888204}", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "epoch_end"}
-{"ts": "2026-11-28T15:54:32.386701+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "  new best val PR-AUC 0.1045", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "new_best"}
-{"ts": "2026-11-28T15:58:25.340084+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 5/20 loss=0.4690 val_pr=0.1089 grads={'temporal': 0.06486623592771598, 'graph': 0.032488574020116553, 'fusion': 0.0811006144367215, 'head': 0.11709927920482141}", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "epoch_end"}
-{"ts": "2026-11-28T15:58:25.341780+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "  new best val PR-AUC 0.1089", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "new_best"}
-{"ts": "2026-11-28T16:02:18.431553+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 6/20 loss=0.4680 val_pr=0.1040 grads={'temporal': 0.07100376017080905, 'graph': 0.030945550609997523, 'fusion': 0.07263918024843977, 'head': 0.11271097345170711}", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "epoch_end"}
-{"ts": "2026-11-28T16:02:18.431638+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "  no improvement (1/3)", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "no_improve"}
-{"ts": "2026-11-28T16:06:12.387221+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 7/20 loss=0.4674 val_pr=0.1002 grads={'temporal': 0.0766107051250881, 'graph': 0.02870205068912353, 'fusion': 0.07077795213829012, 'head': 0.10650549438718468}", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "epoch_end"}
-{"ts": "2026-11-28T16:06:12.387333+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "  no improvement (2/3)", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "no_improve"}
-{"ts": "2026-11-28T16:10:06.122767+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 8/20 loss=0.4668 val_pr=0.0873 grads={'temporal': 0.08112911774775868, 'graph': 0.028286260129926265, 'fusion': 0.06965294467004769, 'head': 0.10194104793456303}", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "epoch_end"}
-{"ts": "2026-11-28T16:10:06.122867+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "  no improvement (3/3)", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "no_improve"}
-{"ts": "2026-11-28T16:10:06.122893+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "early stopping at epoch 8", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "early_stop"}
-{"ts": "2026-11-28T16:10:06.123654+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "restored best state from epoch 5 (val_pr=0.1089)", "run_id": "unified-2026-11-28-153756-3fbb8b", "event": "restore_best"}
-{"ts": "2026-11-28T16:17:55.217741+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "AG-010 unified complete", "run_id": "unified-2026-11-28-153756-3fbb8b"}
-Wrote unified reference to runs/unified-2026-11-28-153756-3fbb8b
-
-ep 1: loss=0.5401 val_pr=0.0793 grads={'temporal': 0.08128243651067513, 'graph': 0.13251203954227891, 'fusion': 0.18406126677247323, 'head': 0.32180974357645403}
-ep 2: loss=0.4762 val_pr=0.0978 grads={'temporal': 0.06362756045246629, 'graph': 0.06518376845148022, 'fusion': 0.11542825747123907, 'head': 0.19037810657758625}
-ep 3: loss=0.4721 val_pr=0.1038 grads={'temporal': 0.0631464444593257, 'graph': 0.04510421106311314, 'fusion': 0.09776506190342608, 'head': 0.16336091821720644}
-ep 4: loss=0.4703 val_pr=0.1045 grads={'temporal': 0.06072069442692744, 'graph': 0.03888099806893815, 'fusion': 0.08485063853575762, 'head': 0.1364570389888204}
-ep 5: loss=0.4690 val_pr=0.1089 grads={'temporal': 0.06486623592771598, 'graph': 0.032488574020116553, 'fusion': 0.0811006144367215, 'head': 0.11709927920482141}
-ep 6: loss=0.4680 val_pr=0.1040 grads={'temporal': 0.07100376017080905, 'graph': 0.030945550609997523, 'fusion': 0.07263918024843977, 'head': 0.11271097345170711}
-ep 7: loss=0.4674 val_pr=0.1002 grads={'temporal': 0.0766107051250881, 'graph': 0.02870205068912353, 'fusion': 0.07077795213829012, 'head': 0.10650549438718468}
-ep 8: loss=0.4668 val_pr=0.0873 grads={'temporal': 0.08112911774775868, 'graph': 0.028286260129926265, 'fusion': 0.06965294467004769, 'head': 0.10194104793456303}
-
-max_f1: test PR-AUC=0.1099 ROC-AUC=0.7129 precision=0.1667 recall=0.0217
-top5pct: test PR-AUC=0.1099 ROC-AUC=0.7129 precision=0.1811 recall=0.0199
-
-{
-  "n_test": 59054,
-  "forward_mean_s": 25.81445998333705,
-  "forward_std_s": 0.03166871381654856,
-  "batch_size": 256,
-  "device": "cuda",
-  "n_parameters": 28545,
-  "sampler_is_offline": true,
-  "pos_weight": 3.0,
-  "weight_decay": 0.0001,
-  "label_smoothing": 0.05,
-  "lr": 0.0003,
-  "best_epoch": 5,
-  "best_val_pr_auc": 0.10890201532871116
-}
