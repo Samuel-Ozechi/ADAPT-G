@@ -47,7 +47,7 @@ from adapt_g.seeding import set_seed
 
 
 # ----------------------------------------------------------------------
-# Frozen-reference loader (unchanged)
+# Frozen-reference loader for warm-start training
 # ----------------------------------------------------------------------
 def _load_frozen_refs(path: str = "configs/frozen_references.json") -> dict:
     p = Path(path)
@@ -57,15 +57,11 @@ def _load_frozen_refs(path: str = "configs/frozen_references.json") -> dict:
             "Run freeze_reference.py for baseline, transformer, gnn first."
         )
     refs = json.loads(p.read_text())
-    for name in ("baseline", "transformer", "gnn"):
+    for name in ("transformer", "gnn"):
         if name not in refs:
             raise RuntimeError(
                 f"frozen reference missing for '{name}'. "
-                "All three Tier-2 components must be frozen before AG-010."
-            )
-        if not Path(refs[name]["preds_dir"]).exists():
-            raise FileNotFoundError(
-                f"preds for '{name}' missing: {refs[name]['preds_dir']}"
+                "Warm-start requires frozen transformer and GNN references."
             )
     return refs
 
@@ -207,10 +203,13 @@ def main() -> None:
                         cfg["logging"]["level"], cfg["logging"]["json"])
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    refs = _load_frozen_refs()
-    logger.info(f"frozen refs: baseline={refs['baseline']['run_id']}, "
-                f"transformer={refs['transformer']['run_id']}, gnn={refs['gnn']['run_id']}",
-                extra={"run_id": run_id, "tag": tag})
+    refs = _load_frozen_refs() if args.variant == "warmstart" else {}
+    if args.variant == "warmstart":
+        logger.info(
+            f"warm-start refs: transformer={refs['transformer']['run_id']}, "
+            f"gnn={refs['gnn']['run_id']}",
+            extra={"run_id": run_id, "tag": tag},
+        )
 
     cache_dir = Path(args.cache_dir)
     k_hops = 2
