@@ -89,18 +89,20 @@
       "full_set": {
         "precision": 0.18866080156402737,
         "recall": 0.08721192950745595,
+        "f1": 0.11928306551297899,
         "tp": 193,
         "fp": 830,
         "fn": 2020,
         "tn": 56011
       },
-      "coverage_rows": [
+      "fixed_threshold": [
         {
           "coverage": 0.5,
           "retained": 29527,
           "uncertainty_threshold": 0.02805032953619957,
           "precision": 0.0,
           "recall": 0.0,
+          "f1": 0.0,
           "tp": 0,
           "fp": 1,
           "fn": 636,
@@ -112,6 +114,7 @@
           "uncertainty_threshold": 0.03145955502986908,
           "precision": 0.0,
           "recall": 0.0,
+          "f1": 0.0,
           "tp": 0,
           "fp": 2,
           "fn": 917,
@@ -123,6 +126,7 @@
           "uncertainty_threshold": 0.034201886504888535,
           "precision": 0.2857142857142857,
           "recall": 0.0018315018315018315,
+          "f1": 0.003639672429481347,
           "tp": 2,
           "fp": 5,
           "fn": 1090,
@@ -134,6 +138,7 @@
           "uncertainty_threshold": 0.04031037539243698,
           "precision": 0.12903225806451613,
           "recall": 0.005747126436781609,
+          "f1": 0.011004126547455296,
           "tp": 8,
           "fp": 54,
           "fn": 1384,
@@ -145,10 +150,78 @@
           "uncertainty_threshold": 0.04783785715699196,
           "precision": 0.18181818181818182,
           "recall": 0.02534562211981567,
+          "f1": 0.044489383215369056,
           "tp": 44,
           "fp": 198,
           "fn": 1692,
           "tn": 54167
+        }
+      ],
+      "per_coverage_threshold": [
+        {
+          "coverage": 0.5,
+          "retained_val": 29527,
+          "retained_test": 29527,
+          "selected_threshold": 0.145,
+          "precision": 0.07692307692307693,
+          "recall": 0.06132075471698113,
+          "f1": 0.06824146981627296,
+          "tp": 39,
+          "fp": 468,
+          "fn": 597,
+          "tn": 28423
+        },
+        {
+          "coverage": 0.7,
+          "retained_val": 41337,
+          "retained_test": 41337,
+          "selected_threshold": 0.185,
+          "precision": 0.10975609756097561,
+          "recall": 0.009814612868047983,
+          "f1": 0.018018018018018018,
+          "tp": 9,
+          "fp": 73,
+          "fn": 908,
+          "tn": 40347
+        },
+        {
+          "coverage": 0.8,
+          "retained_val": 47243,
+          "retained_test": 47243,
+          "selected_threshold": 0.185,
+          "precision": 0.14285714285714285,
+          "recall": 0.02564102564102564,
+          "f1": 0.043478260869565216,
+          "tp": 28,
+          "fp": 168,
+          "fn": 1064,
+          "tn": 45983
+        },
+        {
+          "coverage": 0.9,
+          "retained_val": 53148,
+          "retained_test": 53148,
+          "selected_threshold": 0.25,
+          "precision": 0.10989010989010989,
+          "recall": 0.007183908045977011,
+          "f1": 0.013486176668914362,
+          "tp": 10,
+          "fp": 81,
+          "fn": 1382,
+          "tn": 51675
+        },
+        {
+          "coverage": 0.95,
+          "retained_val": 56101,
+          "retained_test": 56101,
+          "selected_threshold": 0.25,
+          "precision": 0.16310160427807488,
+          "recall": 0.03513824884792627,
+          "f1": 0.05781990521327014,
+          "tp": 61,
+          "fp": 313,
+          "fn": 1675,
+          "tn": 54052
         }
       ]
     }
@@ -230,18 +303,20 @@
       "full_set": {
         "precision": 0.1751412429378531,
         "recall": 0.014008133755083597,
+        "f1": 0.02594142259414226,
         "tp": 31,
         "fp": 146,
         "fn": 2182,
         "tn": 56695
       },
-      "coverage_rows": [
+      "fixed_threshold": [
         {
           "coverage": 0.5,
           "retained": 29527,
           "uncertainty_threshold": 0.02805032953619957,
           "precision": 0.0,
           "recall": 0.0,
+          "f1": 0.0,
           "tp": 0,
           "fp": 0,
           "fn": 636,
@@ -253,6 +328,7 @@
           "uncertainty_threshold": 0.03145955502986908,
           "precision": 0.0,
           "recall": 0.0,
+          "f1": 0.0,
           "tp": 0,
           "fp": 0,
           "fn": 917,
@@ -264,6 +340,7 @@
           "uncertainty_threshold": 0.034201886504888535,
           "precision": 0.0,
           "recall": 0.0,
+          "f1": 0.0,
           "tp": 0,
           "fp": 1,
           "fn": 1092,
@@ -275,6 +352,7 @@
           "uncertainty_threshold": 0.04031037539243698,
           "precision": 0.0,
           "recall": 0.0,
+          "f1": 0.0,
           "tp": 0,
           "fp": 2,
           "fn": 1392,
@@ -286,10 +364,78 @@
           "uncertainty_threshold": 0.04783785715699196,
           "precision": 0.0,
           "recall": 0.0,
+          "f1": 0.0,
           "tp": 0,
           "fp": 5,
           "fn": 1736,
           "tn": 54360
+        }
+      ],
+      "per_coverage_threshold": [
+        {
+          "coverage": 0.5,
+          "retained_val": 29527,
+          "retained_test": 29527,
+          "selected_threshold": 0.125,
+          "precision": 0.06473214285714286,
+          "recall": 0.09119496855345911,
+          "f1": 0.07571801566579635,
+          "tp": 58,
+          "fp": 838,
+          "fn": 578,
+          "tn": 28053
+        },
+        {
+          "coverage": 0.7,
+          "retained_val": 41337,
+          "retained_test": 41337,
+          "selected_threshold": 0.17500000000000002,
+          "precision": 0.2222222222222222,
+          "recall": 0.0021810250817884407,
+          "f1": 0.004319654427645789,
+          "tp": 2,
+          "fp": 7,
+          "fn": 915,
+          "tn": 40413
+        },
+        {
+          "coverage": 0.8,
+          "retained_val": 47243,
+          "retained_test": 47243,
+          "selected_threshold": 0.18,
+          "precision": 0.3125,
+          "recall": 0.004578754578754579,
+          "f1": 0.009025270758122744,
+          "tp": 5,
+          "fp": 11,
+          "fn": 1087,
+          "tn": 46140
+        },
+        {
+          "coverage": 0.9,
+          "retained_val": 53148,
+          "retained_test": 53148,
+          "selected_threshold": 0.18,
+          "precision": 0.17333333333333334,
+          "recall": 0.009339080459770116,
+          "f1": 0.01772324471710975,
+          "tp": 13,
+          "fp": 62,
+          "fn": 1379,
+          "tn": 51694
+        },
+        {
+          "coverage": 0.95,
+          "retained_val": 56101,
+          "retained_test": 56101,
+          "selected_threshold": 0.2,
+          "precision": 0.24347826086956523,
+          "recall": 0.016129032258064516,
+          "f1": 0.030253916801728797,
+          "tp": 28,
+          "fp": 87,
+          "fn": 1708,
+          "tn": 54278
         }
       ]
     }

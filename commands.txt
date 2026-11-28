@@ -18,3 +18,30 @@ print('Selective prediction (MC):')
 for row in r['mc_dropout']['selective_prediction']['coverage_rows']:
     print(f\"  coverage={row['coverage']:.2f}: precision={row['precision']:.4f} recall={row['recall']:.4f}\")
 "
+
+
+(.venv) samuel@optimusprime:~/ADAPT-G$ python scripts/evaluate_uncertainty.py \
+  --config configs/base.yaml \
+  --config configs/data/ieee_cis.yaml \
+  --cache-dir cache/ieee_cis \
+  --unified-run runs/unified-2026-11-28-153756-3fbb8b \
+  --n-samples 20
+{"ts": "2026-11-28T17:50:03.946216+00:00", "level": "INFO", "logger": "adapt_g.ag011", "msg": "loaded unified checkpoint from runs/unified-2026-11-28-153756-3fbb8b/unified_model.pt", "run_id": "uncertainty-2026-11-28-175003-eb9189", "ticket": "AG-011"}
+{"ts": "2026-11-28T17:50:13.619579+00:00", "level": "INFO", "logger": "adapt_g.ag011", "msg": "running MC Dropout n=20 on val...", "run_id": "uncertainty-2026-11-28-175003-eb9189"}
+{"ts": "2026-11-28T17:50:52.888851+00:00", "level": "INFO", "logger": "adapt_g.ag011", "msg": "running MC Dropout n=20 on test...", "run_id": "uncertainty-2026-11-28-175003-eb9189"}
+{"ts": "2026-11-28T17:52:21.437312+00:00", "level": "INFO", "logger": "adapt_g.ag011", "msg": "threshold=0.2643 (rule=max_f1 on val MC mean)", "run_id": "uncertainty-2026-11-28-175003-eb9189"}
+{"ts": "2026-11-28T17:52:47.429652+00:00", "level": "INFO", "logger": "adapt_g.ag011", "msg": "AG-011 complete", "run_id": "uncertainty-2026-11-28-175003-eb9189", "ticket": "AG-011"}
+Wrote uncertainty analysis to runs/uncertainty-2026-11-28-175003-eb9189
+
+MC error-detection AUROC: 0.6886074610276549
+MC Brier: 0.04228823259472847
+Det Brier: 0.040274571627378464
+Brier delta (MC - det): 0.002013660967350006
+ECE delta (MC - det): 0.01631357182868505
+
+Selective prediction (MC):
+  coverage=0.50: precision=0.0769 recall=0.0613 f1=0.0682
+  coverage=0.70: precision=0.1098 recall=0.0098 f1=0.0180
+  coverage=0.80: precision=0.1429 recall=0.0256 f1=0.0435
+  coverage=0.90: precision=0.1099 recall=0.0072 f1=0.0135
+  coverage=0.95: precision=0.1631 recall=0.0351 f1=0.0578
