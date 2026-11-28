@@ -85,8 +85,20 @@ class UnifiedAdaptG(nn.Module):
     def _encode_temporal(self, seq, mask, cur):
         x = self.temporal_encoder.step_proj(seq)
         x = self.temporal_encoder.pos(x)
+        x = self.temporal_encoder.norm(x)
         pad_mask = ~mask
-        enc = self.temporal_encoder.encoder(x, src_key_padding_mask=pad_mask)
+        x = x.masked_fill(pad_mask.unsqueeze(-1), 0.0)
+
+        # Transformer attention over a fully masked row has no valid keys and
+        # can produce NaNs. Unmask one zero placeholder for attention only;
+        # the original mask still excludes it from sequence pooling.
+        safe_pad_mask = pad_mask.clone()
+        empty_rows = ~mask.any(dim=1)
+        if empty_rows.any():
+            safe_pad_mask[empty_rows, 0] = False
+        enc = self.temporal_encoder.encoder(
+            x, src_key_padding_mask=safe_pad_mask
+        )
         m = mask.unsqueeze(-1).float()
         denom = m.sum(dim=1).clamp(min=1.0)
         pooled = (enc * m).sum(dim=1) / denom
