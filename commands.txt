@@ -1,97 +1,43 @@
-(.venv) samuel@optimusprime:~/ADAPT-G$ python - <<'PY'
-from pathlib import Path
+python scripts/train_unified.py \
+  --config configs/base.yaml \
+  --config configs/data/ieee_cis.yaml \
+  --cache-dir cache/ieee_cis \
+  --variant end_to_end \
+  --epochs 20 --batch-size 256 --lr 3e-4 \
+  --pos-weight 3.0 --weight-decay 1e-4 \
+  --label-smoothing 0.05 --patience 3
 
-import numpy as np
-import torch
-from torch.utils.data import DataLoader
 
-from adapt_g.models.unified import UnifiedAdaptG, UnifiedConfig, UnifiedDataset
-from adapt_g.models.unified.dataset import collate_fn_factory
 
-run_dir = Path("runs/unified-2026-11-28-130611-7ea902")
-cache_dir = Path("cache/ieee_cis")
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
-model = UnifiedAdaptG(UnifiedConfig()).to(device)
-model.load_state_dict(
-    torch.load(run_dir / "unified_model.pt", map_location=device)
-)
-model.eval()
-
-collate = collate_fn_factory(k_hops=2)
-
-for fold in ("train", "val", "test"):
-    dataset = UnifiedDataset(cache_dir, fold)
-    loader = DataLoader(
-        dataset, batch_size=256, shuffle=False, collate_fn=collate
-    )
-
-    scores = []
-    with torch.inference_mode():
-        for batch in loader:
-            logits = model(
-                batch["seq"].to(device),
-                batch["mask"].to(device),
-                batch["cur"].to(device),
-                batch["gnn_X"].to(device),
-                batch["gnn_adj"].to(device),
-                batch["gnn_root"].to(device),
-            )
-            scores.append(torch.sigmoid(logits).cpu().numpy())
-
-    scores = np.concatenate(scores)
-    p50, p95, p99 = np.quantile(scores, [0.50, 0.95, 0.99])
-    print(
-        f"{fold}: min={scores.min():.4f} max={scores.max():.4f} "
-        f"mean={scores.mean():.4f} p50={p50:.4f} "
-        f"p95={p95:.4f} p99={p99:.4f}"
-    )
-PY
-/usr/lib/python3.12/contextlib.py:105: FutureWarning: `torch.backends.cuda.sdp_kernel()` is deprecated. In the future, this context manager will be removed. Please see `torch.nn.attention.sdpa_kernel()` for the new context manager, with updated signature.
-  self.gen = func(*args, **kwds)
-train: min=0.0068 max=0.9781 mean=0.3866 p50=0.3365 p95=0.7900 p99=0.8721
-val: min=0.0055 max=0.9766 mean=0.3476 p50=0.3045 p95=0.7388 p99=0.8481
-test: min=0.1059 max=0.8410 mean=0.4299 p50=0.4121 p95=0.7058 p99=0.7475
-(.venv) samuel@optimusprime:~/ADAPT-G$ python -c "
+# 1. Loss + val PR trajectory
+python -c "
 import json
-u = json.load(open('runs/unified-2026-11-28-130611-7ea902/evaluation/unified/max_f1/evaluation_report.json'))
-print('unified val PR-AUC:', u['validation']['ranking']['pr_auc'])
-print('unified val ROC-AUC:', u['validation']['ranking']['roc_auc'])
-print('unified val precision:', u['validation']['operational']['precision'])
-print('unified val recall:', u['validation']['operational']['recall'])
+d = json.load(open('runs/<new_run_id>/loss_balance_report.json'))
+for e in d:
+    print(f\"ep {e['epoch']}: loss={e['mean_loss']:.4f} val_pr={e['val_pr_auc']:.4f} \"
+          f\"grads={e['grad_norms']}\")
 "
-unified val PR-AUC: 0.11121713878717707
-unified val ROC-AUC: 0.7389060190000916
-unified val precision: 0.17332356174422867
-unified val recall: 0.255537547271745
-(.venv) samuel@optimusprime:~/ADAPT-G$ python -c "
-import torch, pickle, numpy as np
-from pathlib import Path
-from adapt_g.models.unified import UnifiedAdaptG, UnifiedConfig
-from adapt_g.models.unified.dataset import UnifiedDataset, collate_fn_factory
-from torch.utils.data import DataLoader
 
-device = 'cuda' if torch.cuda.is_available() else 'cpu'
-model = UnifiedAdaptG(UnifiedConfig()).to(device)
-model.load_state_dict(torch.load('runs/unified-2026-11-28-130611-7ea902/unified_model.pt', map_location=device))
-model.eval()
-
-ds = UnifiedDataset(Path('cache/ieee_cis'), 'val')
-loader = DataLoader(ds, batch_size=256, shuffle=False, collate_fn=collate_fn_factory(2))
-
-with torch.no_grad():
-    batch = next(iter(loader))
-    seq = batch['seq'].to(device); mask = batch['mask'].to(device); cur = batch['cur'].to(device)
-    gnn_X = batch['gnn_X'].to(device); gnn_adj = batch['gnn_adj'].to(device); gnn_root = batch['gnn_root'].to(device)
-    
-    t = model._encode_temporal(seq, mask, cur)
-    g = model._encode_graph(gnn_X, gnn_adj, gnn_root)
-    print('temporal vec std:', t.std().item(), 'mean:', t.mean().item())
-    print('graph vec std:', g.std().item(), 'mean:', g.mean().item())
-    print('temporal vec shape:', t.shape, 'graph vec shape:', g.shape)
+# 2. Test metrics (both rules)
+python -c "
+import json
+for rule in ['max_f1', 'top5pct']:
+    u = json.load(open(f'runs/<new_run_id>/evaluation/unified/{rule}/evaluation_report.json'))
+    print(f'{rule}: test PR-AUC={u[\"test\"][\"ranking\"][\"pr_auc\"]:.4f} '
+          f'ROC-AUC={u[\"test\"][\"ranking\"][\"roc_auc\"]:.4f} '
+          f'precision={u[\"test\"][\"operational\"][\"precision\"]:.4f} '
+          f'recall={u[\"test\"][\"operational\"][\"recall\"]:.4f}')
 "
-/usr/lib/python3.12/contextlib.py:105: FutureWarning: `torch.backends.cuda.sdp_kernel()` is deprecated. In the future, this context manager will be removed. Please see `torch.nn.attention.sdpa_kernel()` for the new context manager, with updated signature.
-  self.gen = func(*args, **kwds)
-temporal vec std: 0.5288695693016052 mean: 0.16416332125663757
-graph vec std: 0.41763949394226074 mean: 0.045105237513780594
-temporal vec shape: torch.Size([256, 128]) graph vec shape: torch.Size([256, 64])
+
+# 3. Cost + best epoch
+cat runs/<new_run_id>/unified_cost_report.json
+
+
+python scripts/train_unified.py \
+  --config configs/base.yaml \
+  --config configs/data/ieee_cis.yaml \
+  --cache-dir cache/ieee_cis \
+  --variant warmstart \
+  --epochs 20 --batch-size 256 --lr 3e-4 \
+  --pos-weight 3.0 --weight-decay 1e-4 \
+  --label-smoothing 0.05 --patience 3

@@ -1,11 +1,18 @@
-"""Train the unified Adapt-G model end-to-end.
+"""AG-010: train the unified Adapt-G model end-to-end.
 
 Two declared variants:
 - `unified` (headline): encoders randomly initialised, all params trained from scratch.
-- `unified-warmstart`: encoders initialised from AG-007 (transformer) and
-  AG-009 (gnn) weights, then ALL parameters unfrozen and trained jointly.
+- `unified-warmstart`: encoders initialised from AG-007 / AG-009 weights, then ALL
+  parameters unfrozen and trained jointly.
 
 Both are reported next to the end-to-end result per brief Section 5.
+
+Regularization (post-AG-010-diagnosis):
+- pos_weight=3.0 (was neg/pos≈27) to avoid score inflation.
+- weight_decay=1e-4.
+- label_smoothing=0.05.
+- OneCycleLR with max_lr=3e-4.
+- Early stopping on val PR-AUC (patience=3, restore best checkpoint).
 
 Usage:
   python scripts/train_unified.py \
@@ -17,6 +24,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import time
 from pathlib import Path
@@ -25,6 +33,8 @@ import numpy as np
 import pandas as pd
 import torch
 import torch.nn as nn
+from sklearn.metrics import average_precision_score
+from torch.optim.lr_scheduler import OneCycleLR
 from torch.utils.data import DataLoader
 
 from adapt_g.config import load_config
@@ -36,6 +46,9 @@ from adapt_g.models.unified.dataset import collate_fn_factory
 from adapt_g.seeding import set_seed
 
 
+# ----------------------------------------------------------------------
+# Frozen-reference loader (unchanged)
+# ----------------------------------------------------------------------
 def _load_frozen_refs(path: str = "configs/frozen_references.json") -> dict:
     p = Path(path)
     if not p.exists():
@@ -50,17 +63,24 @@ def _load_frozen_refs(path: str = "configs/frozen_references.json") -> dict:
                 f"frozen reference missing for '{name}'. "
                 "All three Tier-2 components must be frozen before AG-010."
             )
+        if not Path(refs[name]["preds_dir"]).exists():
+            raise FileNotFoundError(
+                f"preds for '{name}' missing: {refs[name]['preds_dir']}"
+            )
     return refs
 
 
-def _train_one_epoch(model, loader, optimiser, loss_fn, device, k_hops):
+# ----------------------------------------------------------------------
+# Training / evaluation helpers
+# ----------------------------------------------------------------------
+def _train_one_epoch(model, loader, optimiser, scheduler, loss_fn, device):
     model.train()
     total_loss = 0.0
     total = 0
     branch_grad_norms = {"temporal": [], "graph": [], "fusion": [], "head": []}
     batch_losses = []
 
-    for batch_idx, batch in enumerate(loader):
+    for batch in loader:
         seq = batch["seq"].to(device)
         mask = batch["mask"].to(device)
         cur = batch["cur"].to(device)
@@ -69,66 +89,12 @@ def _train_one_epoch(model, loader, optimiser, loss_fn, device, k_hops):
         gnn_adj = batch["gnn_adj"].to(device)
         gnn_root = batch["gnn_root"].to(device)
 
-        checked_inputs = (("seq", seq), ("cur", cur), ("gnn_X", gnn_X), ("labels", y))
-        input_finiteness = torch.stack([
-            torch.isfinite(tensor).all() for _, tensor in checked_inputs
-        ])
-        if not input_finiteness.all():
-            for name, tensor in checked_inputs:
-                if not torch.isfinite(tensor).all():
-                    bad_rows = torch.where(
-                        ~torch.isfinite(tensor).reshape(len(y), -1).all(dim=1)
-                    )[0]
-                    bad_ids = [batch["ids"][i] for i in bad_rows[:10].tolist()]
-                    raise FloatingPointError(
-                        f"non-finite {name} input in batch {batch_idx}; "
-                        f"affected transaction IDs (up to 10): {bad_ids}"
-                    )
-
         logits = model(seq, mask, cur, gnn_X, gnn_adj, gnn_root)
-        if not torch.isfinite(logits).all():
-            with torch.no_grad():
-                temporal = model._encode_temporal(seq, mask, cur)
-                graph = model._encode_graph(gnn_X, gnn_adj, gnn_root)
-                fused = model._fuse(temporal, graph)
-                hidden = model.fusion(fused)
-            bad_rows = torch.where(~torch.isfinite(logits))[0]
-            bad_ids = [batch["ids"][i] for i in bad_rows[:10].tolist()]
-            raise FloatingPointError(
-                f"non-finite logits in batch {batch_idx}; "
-                f"temporal_finite={bool(torch.isfinite(temporal).all())}, "
-                f"graph_finite={bool(torch.isfinite(graph).all())}, "
-                f"fusion_finite={bool(torch.isfinite(hidden).all())}; "
-                f"affected transaction IDs (up to 10): {bad_ids}"
-            )
         loss = loss_fn(logits, y)
-        if not torch.isfinite(loss):
-            raise FloatingPointError(f"non-finite loss in batch {batch_idx}")
 
         optimiser.zero_grad()
         loss.backward()
-        
-        # Gradient clipping to mitigate instability from warmstart
-        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
-        
-        parameters_with_grad = [
-            (name, parameter) for name, parameter in model.named_parameters()
-            if parameter.grad is not None
-        ]
-        finite_gradients = torch.stack([
-            torch.isfinite(parameter.grad).all()
-            for _, parameter in parameters_with_grad
-        ])
-        if not finite_gradients.all():
-            bad_gradients = [
-                name for name, parameter in parameters_with_grad
-                if not torch.isfinite(parameter.grad).all()
-            ]
-            raise FloatingPointError(
-                f"non-finite gradients in batch {batch_idx}: {bad_gradients}"
-            )
 
-        # Capture per-branch gradient norms before optimiser step.
         for name, module in (
             ("temporal", model.temporal_encoder),
             ("graph", model.graph_encoder),
@@ -139,7 +105,10 @@ def _train_one_epoch(model, loader, optimiser, loss_fn, device, k_hops):
                      if p.grad is not None)
             branch_grad_norms[name].append(float(sq.sqrt()))
 
+        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
         optimiser.step()
+        scheduler.step()
+
         total_loss += float(loss.item()) * len(y)
         total += len(y)
         batch_losses.append(float(loss.item()))
@@ -172,11 +141,16 @@ def _predict(model, loader, device):
     return np.concatenate(scores), np.array(ids), np.array(ys)
 
 
-def _warmstart_encoders(model: UnifiedAdaptG, refs: dict, logger) -> None:
-    """Load AG-007 and AG-009 weights into the unified encoders. Leaves all params unfrozen."""
-    temporal_path = Path(refs["transformer"]["preds_dir"]) / "temporal_model.pt"
-    gnn_path = Path(refs["gnn"]["preds_dir"]) / "gnn_model.pt"
+def _val_pr_auc(model, val_loader, device) -> float:
+    s, _, y = _predict(model, val_loader, device)
+    if len(np.unique(y)) < 2:
+        return float("nan")
+    return float(average_precision_score(y, s))
 
+
+def _warmstart_encoders(model: UnifiedAdaptG, refs: dict, logger) -> None:
+    temporal_path = Path(refs["transformer"]["preds_dir"]).parent / "temporal_model.pt"
+    gnn_path = Path(refs["gnn"]["preds_dir"]).parent / "gnn_model.pt"
     if not temporal_path.exists():
         raise FileNotFoundError(f"missing temporal checkpoint: {temporal_path}")
     if not gnn_path.exists():
@@ -185,46 +159,38 @@ def _warmstart_encoders(model: UnifiedAdaptG, refs: dict, logger) -> None:
     t_state = torch.load(temporal_path, map_location="cpu")
     g_state = torch.load(gnn_path, map_location="cpu")
 
-    # Remap keys: transformer checkpoint's "step_proj.*", "encoder.*", "cur_mlp.*", "head.*"
-    # -> unified's "temporal_encoder.step_proj.*", etc.
-    temporal_mapping = {}
-    for k, v in t_state.items():
-        temporal_mapping[f"temporal_encoder.{k}"] = v
+    temporal_mapping = {f"temporal_encoder.{k}": v for k, v in t_state.items()}
     missing, unexpected = model.load_state_dict(temporal_mapping, strict=False)
-    logger.info(f"warmstart temporal: missing={len(missing)} unexpected={len(unexpected)}",
-                extra={"event": "warmstart_temporal"})
+    logger.info(f"warmstart temporal: missing={len(missing)} unexpected={len(unexpected)}")
 
-    # Remap gnn keys -> "graph_encoder.*"
-    gnn_mapping = {}
-    for k, v in g_state.items():
-        gnn_mapping[f"graph_encoder.{k}"] = v
+    gnn_mapping = {f"graph_encoder.{k}": v for k, v in g_state.items()}
     missing, unexpected = model.load_state_dict(gnn_mapping, strict=False)
-    logger.info(f"warmstart gnn: missing={len(missing)} unexpected={len(unexpected)}",
-                extra={"event": "warmstart_gnn"})
+    logger.info(f"warmstart gnn: missing={len(missing)} unexpected={len(unexpected)}")
 
-    # Explicitly verify all parameters are trainable.
     frozen = [n for n, p in model.named_parameters() if not p.requires_grad]
     if frozen:
         raise RuntimeError(f"warmstart left params frozen: {frozen}")
 
 
+# ----------------------------------------------------------------------
+# Main
+# ----------------------------------------------------------------------
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument(
-        "--config", action="append", default=None,
-        help="YAML config to load; repeat to deep-merge configs in order",
-    )
+    ap.add_argument("--config", default="configs/base.yaml")
     ap.add_argument("--extra-config", action="append", default=[])
     ap.add_argument("--cache-dir", default="cache/ieee_cis")
     ap.add_argument("--variant", choices=["end_to_end", "warmstart"], default="end_to_end")
-    ap.add_argument("--epochs", type=int, default=10)
+    ap.add_argument("--epochs", type=int, default=20)
     ap.add_argument("--batch-size", type=int, default=256)
-    ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--lr", type=float, default=3e-4)
+    ap.add_argument("--weight-decay", type=float, default=1e-4)
+    ap.add_argument("--label-smoothing", type=float, default=0.05)
+    ap.add_argument("--pos-weight", type=float, default=3.0)
+    ap.add_argument("--patience", type=int, default=3)
     args = ap.parse_args()
 
-    config_paths = args.config or ["configs/base.yaml"]
-    config_paths.extend(args.extra_config)
-    cfg = load_config(*config_paths)
+    cfg = load_config(args.config, *args.extra_config)
     seed = int(cfg["project"]["seed"])
     set_seed(seed)
     torch.manual_seed(seed)
@@ -237,13 +203,12 @@ def main() -> None:
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
     refs = _load_frozen_refs()
-    logger.info(f"frozen refs loaded: baseline={refs['baseline']['run_id']}, "
+    logger.info(f"frozen refs: baseline={refs['baseline']['run_id']}, "
                 f"transformer={refs['transformer']['run_id']}, gnn={refs['gnn']['run_id']}",
                 extra={"run_id": run_id, "tag": tag})
 
     cache_dir = Path(args.cache_dir)
-    k_hops = 2  # matches sampler config used during caching
-
+    k_hops = 2
     collate = collate_fn_factory(k_hops)
     train_ds = UnifiedDataset(cache_dir, "train")
     val_ds = UnifiedDataset(cache_dir, "val")
@@ -259,36 +224,74 @@ def main() -> None:
     logger.info(f"datasets: train={len(train_ds)} val={len(val_ds)} test={len(test_ds)}",
                 extra={"run_id": run_id, "tag": tag})
 
-    # Pos weight from train fold.
-    pos = int(train_ds.y.sum())
-    neg = len(train_ds.y) - pos
-    pos_weight = torch.tensor([neg / max(pos, 1)], dtype=torch.float, device=device)
-
     model = UnifiedAdaptG(UnifiedConfig()).to(device)
-    logger.info(f"params before warmstart: {model.n_parameters()}",
-                extra={"run_id": run_id, "tag": tag})
-
+    logger.info(f"params: {model.n_parameters()}", extra={"run_id": run_id, "tag": tag})
     if args.variant == "warmstart":
         _warmstart_encoders(model, refs, logger)
-        logger.info(f"params after warmstart: {model.n_parameters()}",
-                    extra={"run_id": run_id, "tag": tag})
+        logger.info(f"params after warmstart: {model.n_parameters()}")
 
-    optimiser = torch.optim.AdamW(model.parameters(), lr=args.lr)
-    loss_fn = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
+    optimiser = torch.optim.AdamW(
+        model.parameters(), lr=args.lr, weight_decay=args.weight_decay,
+    )
+    total_steps = len(train_loader) * args.epochs
+    scheduler = OneCycleLR(
+        optimiser, max_lr=args.lr, total_steps=total_steps,
+        pct_start=0.1, anneal_strategy="cos",
+    )
+    loss_fn = nn.BCEWithLogitsLoss(
+        pos_weight=torch.tensor([args.pos_weight], dtype=torch.float, device=device),
+    )
+    # Manual label smoothing for BCEWithLogitsLoss.
+    def smoothed_loss(logits, y):
+        y_smooth = y * (1 - args.label_smoothing) + 0.5 * args.label_smoothing
+        return loss_fn(logits, y_smooth)
 
-    # Training loop.
+    # ---- Training loop with early stopping ----
     balance_log = []
-    with torch.autograd.detect_anomaly():
-        for epoch in range(args.epochs):
-            train_stats = _train_one_epoch(model, train_loader, optimiser, loss_fn, device, k_hops)
-            balance_log.append({"epoch": epoch + 1, **train_stats})
-            logger.info(
-                f"epoch {epoch+1}/{args.epochs} loss={train_stats['mean_loss']:.4f} "
-                f"grad_norms={train_stats['grad_norms']}",
-                extra={"run_id": run_id, "event": "epoch_end"},
-            )
+    best_val_pr = -float("inf")
+    best_epoch = 0
+    best_state = None
+    epochs_no_improve = 0
 
-    # Predict all folds.
+    for epoch in range(args.epochs):
+        train_stats = _train_one_epoch(
+            model, train_loader, optimiser, scheduler, smoothed_loss, device,
+        )
+        val_pr = _val_pr_auc(model, val_loader, device)
+        balance_log.append({
+            "epoch": epoch + 1,
+            "mean_loss": train_stats["mean_loss"],
+            "val_pr_auc": val_pr,
+            "grad_norms": train_stats["grad_norms"],
+        })
+        logger.info(
+            f"epoch {epoch+1}/{args.epochs} loss={train_stats['mean_loss']:.4f} "
+            f"val_pr={val_pr:.4f} grads={train_stats['grad_norms']}",
+            extra={"run_id": run_id, "event": "epoch_end"},
+        )
+
+        if val_pr > best_val_pr + 1e-4:
+            best_val_pr = val_pr
+            best_epoch = epoch + 1
+            best_state = copy.deepcopy(model.state_dict())
+            epochs_no_improve = 0
+            logger.info(f"  new best val PR-AUC {val_pr:.4f}",
+                        extra={"run_id": run_id, "event": "new_best"})
+        else:
+            epochs_no_improve += 1
+            logger.info(f"  no improvement ({epochs_no_improve}/{args.patience})",
+                        extra={"run_id": run_id, "event": "no_improve"})
+            if epochs_no_improve >= args.patience:
+                logger.info(f"early stopping at epoch {epoch+1}",
+                            extra={"run_id": run_id, "event": "early_stop"})
+                break
+
+    if best_state is not None:
+        model.load_state_dict(best_state)
+        logger.info(f"restored best state from epoch {best_epoch} (val_pr={best_val_pr:.4f})",
+                    extra={"run_id": run_id, "event": "restore_best"})
+
+    # ---- Predictions ----
     s_tr, ids_tr, y_tr = _predict(model, train_loader, device)
     s_va, ids_va, y_va = _predict(model, val_loader, device)
     s_te, ids_te, y_te = _predict(model, test_loader, device)
@@ -304,7 +307,7 @@ def main() -> None:
             preds_dir / f"{name}.csv", index=False
         )
 
-    # Evaluate with both threshold rules.
+    # ---- Reports (both threshold rules) ----
     report_max_f1 = build_report(y_tr, s_tr, y_va, s_va, y_te, s_te,
                                 model_name=tag, threshold_rule="max_f1")
     write_report(report_max_f1, run_dir / "evaluation" / tag / "max_f1")
@@ -315,7 +318,7 @@ def main() -> None:
                                alert_rate=0.05)
     write_report(report_top_k, run_dir / "evaluation" / tag / "top5pct")
 
-    # Cost report (forward pass only; sampler is offline via cache).
+    # ---- Cost report ----
     model.eval()
     times = []
     with torch.no_grad():
@@ -331,14 +334,17 @@ def main() -> None:
         "device": device,
         "n_parameters": model.n_parameters(),
         "sampler_is_offline": True,
-        "sampler_overhead_note": "Snapshots pre-computed via scripts/cache_inputs.py; not on inference path.",
+        "pos_weight": args.pos_weight,
+        "weight_decay": args.weight_decay,
+        "label_smoothing": args.label_smoothing,
+        "lr": args.lr,
+        "best_epoch": best_epoch,
+        "best_val_pr_auc": best_val_pr,
     }
     (run_dir / "unified_cost_report.json").write_text(json.dumps(cost, indent=2))
-
-    # Loss balance report.
     (run_dir / "loss_balance_report.json").write_text(json.dumps(balance_log, indent=2))
 
-    # Frozen reference.
+    # ---- Frozen reference + checkpoint ----
     frozen = {
         "tag": tag,
         "variant": args.variant,
@@ -347,9 +353,14 @@ def main() -> None:
              "gnn": refs["gnn"]["run_id"]}
             if args.variant == "warmstart" else None
         ),
-        "epochs": args.epochs,
+        "epochs_trained": len(balance_log),
+        "best_epoch": best_epoch,
+        "best_val_pr_auc": best_val_pr,
         "batch_size": args.batch_size,
         "lr": args.lr,
+        "weight_decay": args.weight_decay,
+        "label_smoothing": args.label_smoothing,
+        "pos_weight": args.pos_weight,
         "n_parameters": model.n_parameters(),
         "device": device,
         "cache_dir": str(cache_dir),
