@@ -129,12 +129,18 @@ def main() -> None:
     det_cal = calibration_metrics(test_y, det_test_mean)
 
     # Selective prediction on test using MC std as uncertainty.
-    sel_report = selective_report(test_y, test_mean, test_std, threshold)
+    sel_report = selective_report(
+    test_y, test_mean, test_std, threshold,
+    val_y=val_y, val_score=val_mean, val_uncertainty=val_std,
+            )   
 
     # Deterministic comparison: same threshold, same selectivity ordering
     # (using std is meaningless for deterministic; use MC std for ordering
     # but deterministic score for prediction).
-    det_selective = selective_report(test_y, det_test_mean, test_std, threshold)
+    det_selective = selective_report(
+    test_y, det_test_mean, test_std, threshold,
+    val_y=det_val_y, val_score=det_val_mean, val_uncertainty=val_std,
+        )
 
     # ---- Assemble report ----
     report = {
