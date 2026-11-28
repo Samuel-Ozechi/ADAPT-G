@@ -16,16 +16,19 @@ COMPONENT_TO_TAG = {
     "baseline": "baseline",
     "transformer": "transformer",
     "gnn": "gnn",
+    "unified": "unified",
 }
 COMPONENT_TO_PREDS_MODEL = {
     "baseline": "lightgbm",
     "transformer": "temporal",
     "gnn": "gnn",
+    "unified": "unified",
 }
 COMPONENT_TO_EVAL_MODELS = {
     "baseline": {"lightgbm", "lightgbm-top5pct"},
     "transformer": {"temporal", "transformer", "transformer-top5pct"},
     "gnn": {"gnn", "gnn-top5pct"},
+    "unified": {"unified", "unified-top5pct"},
 }
 
 
@@ -86,14 +89,22 @@ def main() -> None:
             f"expected {expected_tag!r}"
         )
 
+    preds_dir = run_dir / "preds" / COMPONENT_TO_PREDS_MODEL[args.component]
+    expected_prediction_files = [preds_dir / f"{fold}.csv" for fold in ("train", "val", "test")]
+    missing_predictions = [path for path in expected_prediction_files if not path.is_file()]
+    if missing_predictions:
+        missing_list = ", ".join(str(path) for path in missing_predictions)
+        raise SystemExit(
+            f"prediction files missing for {args.component}: {missing_list}. "
+            "Regenerate or restore these predictions before freezing the run."
+        )
+
     out = Path(args.out)
     data = json.loads(out.read_text()) if out.exists() else {}
     data.setdefault(args.component, {})["run_id"] = args.run_id
     data[args.component]["tag"] = expected_tag
     data[args.component]["ticket"] = manifest.get("extra", {}).get("ticket")
-    data[args.component]["preds_dir"] = str(
-        run_dir / "preds" / COMPONENT_TO_PREDS_MODEL[args.component]
-    )
+    data[args.component]["preds_dir"] = str(preds_dir)
     data[args.component]["evaluation_dir"] = str(run_dir / "evaluation")
     top5pct_evaluation = find_top5pct_evaluation(args.component)
     if top5pct_evaluation is not None:
@@ -105,6 +116,8 @@ def main() -> None:
         data[args.component]["config"] = str(run_dir / "frozen_reference.json")
     elif args.component == "transformer":
         data[args.component]["config"] = str(run_dir / "frozen_temporal_reference.json")
+    elif args.component == "unified":
+        data[args.component]["config"] = str(run_dir / "frozen_unified_reference.json")
     else:
         data[args.component]["config"] = str(run_dir / "frozen_gnn_reference.json")
 

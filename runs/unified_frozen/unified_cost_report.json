@@ -1,0 +1,15 @@
+{
+  "n_test": 59054,
+  "forward_mean_s": 25.81445998333705,
+  "forward_std_s": 0.03166871381654856,
+  "batch_size": 256,
+  "device": "cuda",
+  "n_parameters": 28545,
+  "sampler_is_offline": true,
+  "pos_weight": 3.0,
+  "weight_decay": 0.0001,
+  "label_smoothing": 0.05,
+  "lr": 0.0003,
+  "best_epoch": 5,
+  "best_val_pr_auc": 0.10890201532871116
+}

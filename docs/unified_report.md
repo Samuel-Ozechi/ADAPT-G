@@ -58,3 +58,34 @@ component. It is not on the inference path. The artefact evaluated here is the
 base detector; adversarial augmentation will be tested in AG-012 before being
 integrated. If the AG-012 feasibility study fails, this AG-010 model remains
 the final detector.
+
+## Retraining results (2026-11-28)
+
+Run: `unified-2026-11-28-153756-3fbb8b`
+
+Training on real IEEE-CIS with regularization (pos_weight=3, weight_decay=1e-4,
+label_smoothing=0.05, OneCycleLR, early stopping). Best epoch 5, early
+stopped at epoch 8.
+
+Test metrics (max_f1 threshold):
+- PR-AUC: 0.1099 (95% CI ...)
+- ROC-AUC: 0.7129
+- Precision: 0.1667, Recall: 0.0217
+
+**Branch contribution analysis (from loss_balance_report.json):**
+
+The graph branch gradient norm collapsed from 1.63x temporal at epoch 1
+to 0.35x temporal at epoch 8. This suggests the fusion layer learned to
+route nearly all signal through the temporal branch, consistent with the
+GNN-only baseline's near-random test performance (PR-AUC 0.068). The model
+is correctly identifying that graph structure on IEEE-CIS is a weak signal.
+
+This is a finding, not a bug. It directly motivates the AG-016 ablation
+"no-graph variant": if the unified model trained without the graph branch
+performs comparably, the graph branch is not earning its parameters on this
+dataset. Both ablations will be reported.
+
+**Operational weakness:**
+Precision 0.167, recall 0.022 at max_f1 threshold. This is not operationally
+useful as a standalone detector. AG-011 (uncertainty) will test whether
+selective prediction on high-confidence rows recovers useful precision.

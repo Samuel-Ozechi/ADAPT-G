@@ -1,0 +1,16 @@
+{
+  "tag": "unified",
+  "variant": "end_to_end",
+  "warmstart_from": null,
+  "epochs_trained": 8,
+  "best_epoch": 5,
+  "best_val_pr_auc": 0.10890201532871116,
+  "batch_size": 256,
+  "lr": 0.0003,
+  "weight_decay": 0.0001,
+  "label_smoothing": 0.05,
+  "pos_weight": 3.0,
+  "n_parameters": 28545,
+  "device": "cuda",
+  "cache_dir": "cache/ieee_cis"
+}
