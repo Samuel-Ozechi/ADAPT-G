@@ -1,24 +1,87 @@
-(.venv) samuel@optimusprime:~/ADAPT-G$ python scripts/train_unified.py --config configs/base.yaml --config configs/data/ieee_cis.yaml --cache-dir cache/ieee_cis --variant end_to_end --epochs 10 --batch-size 256 --lr 1e-3
-{"ts": "2026-11-28T13:06:11.070686+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "frozen refs loaded: baseline=baseline-2026-11-13-104140-4a00ae, transformer=transformer-2026-11-13-131620-b6fb3a, gnn=gnn-2026-11-19-105931-e3398d", "run_id": "unified-2026-11-28-130611-7ea902"}
-{"ts": "2026-11-28T13:06:56.545131+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "datasets: train=472432 val=59054 test=59054", "run_id": "unified-2026-11-28-130611-7ea902"}
-{"ts": "2026-11-28T13:06:56.639708+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "params before warmstart: 109953", "run_id": "unified-2026-11-28-130611-7ea902"}
-/home/samuel/ADAPT-G/scripts/train_unified.py:281: UserWarning: Anomaly Detection has been enabled. This mode will increase the runtime and should only be enabled for debugging.
-  with torch.autograd.detect_anomaly():
-/usr/lib/python3.12/contextlib.py:105: FutureWarning: `torch.backends.cuda.sdp_kernel()` is deprecated. In the future, this context manager will be removed. Please see `torch.nn.attention.sdpa_kernel()` for the new context manager, with updated signature.
-  self.gen = func(*args, **kwds)
-{"ts": "2026-11-28T13:11:15.816373+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 1/10 loss=1.1995 grad_norms={'temporal': 0.28467522302838216, 'graph': 0.14933049683040361, 'fusion': 0.3708128177037186, 'head': 0.40700831469087856}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
-{"ts": "2026-11-28T13:15:19.782101+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 2/10 loss=1.1677 grad_norms={'temporal': 0.4008200002121835, 'graph': 0.12280590290391367, 'fusion': 0.3612710581461769, 'head': 0.37369913729680865}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
-{"ts": "2026-11-28T13:19:23.499276+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 3/10 loss=1.1548 grad_norms={'temporal': 0.4252406028407108, 'graph': 0.14480375644437088, 'fusion': 0.3570539939458424, 'head': 0.38038302602837687}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
-{"ts": "2026-11-28T13:23:27.739240+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 4/10 loss=1.1512 grad_norms={'temporal': 0.43721865651925235, 'graph': 0.16271091472934668, 'fusion': 0.33153542716818923, 'head': 0.39199796898587164}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
-{"ts": "2026-11-28T13:27:31.984856+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 5/10 loss=1.1474 grad_norms={'temporal': 0.4553375242768362, 'graph': 0.17527419240602402, 'fusion': 0.3300666425473996, 'head': 0.3899746184093012}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
-{"ts": "2026-11-28T13:31:36.219098+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 6/10 loss=1.1420 grad_norms={'temporal': 0.4699216820017101, 'graph': 0.199198371620762, 'fusion': 0.3217348020729626, 'head': 0.37631152437864634}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
-{"ts": "2026-11-28T13:35:40.097435+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 7/10 loss=1.1402 grad_norms={'temporal': 0.47168098253683305, 'graph': 0.20709380945786107, 'fusion': 0.31154335882688267, 'head': 0.38539104536982943}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
-{"ts": "2026-11-28T13:39:45.456495+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 8/10 loss=1.1376 grad_norms={'temporal': 0.48150324867483335, 'graph': 0.22222488830804438, 'fusion': 0.30720841945961264, 'head': 0.37319031234261535}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
-{"ts": "2026-11-28T13:43:49.064169+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 9/10 loss=1.1350 grad_norms={'temporal': 0.4907914417778684, 'graph': 0.22576593673187142, 'fusion': 0.2952426433127337, 'head': 0.36985424883060264}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
-{"ts": "2026-11-28T13:47:54.110142+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 10/10 loss=1.1329 grad_norms={'temporal': 0.512325702790062, 'graph': 0.2382078445350039, 'fusion': 0.299028096823496, 'head': 0.3781533214553206}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
-/usr/lib/python3.12/contextlib.py:105: FutureWarning: `torch.backends.cuda.sdp_kernel()` is deprecated. In the future, this context manager will be removed. Please see `torch.nn.attention.sdpa_kernel()` for the new context manager, with updated signature.
-  self.gen = func(*args, **kwds)
-{"ts": "2026-11-28T13:55:44.259202+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "AG-010 unified complete", "run_id": "unified-2026-11-28-130611-7ea902"}
-Wrote unified reference to runs/unified-2026-11-28-130611-7ea902
+python - <<'PY'
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader
+
+from adapt_g.models.unified import UnifiedAdaptG, UnifiedConfig, UnifiedDataset
+from adapt_g.models.unified.dataset import collate_fn_factory
+
+run_dir = Path("runs/unified-2026-11-28-130611-7ea902")
+cache_dir = Path("cache/ieee_cis")
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+model = UnifiedAdaptG(UnifiedConfig()).to(device)
+model.load_state_dict(
+    torch.load(run_dir / "unified_model.pt", map_location=device)
+)
+model.eval()
+
+collate = collate_fn_factory(k_hops=2)
+
+for fold in ("train", "val", "test"):
+    dataset = UnifiedDataset(cache_dir, fold)
+    loader = DataLoader(
+        dataset, batch_size=256, shuffle=False, collate_fn=collate
+    )
+
+    scores = []
+    with torch.inference_mode():
+        for batch in loader:
+            logits = model(
+                batch["seq"].to(device),
+                batch["mask"].to(device),
+                batch["cur"].to(device),
+                batch["gnn_X"].to(device),
+                batch["gnn_adj"].to(device),
+                batch["gnn_root"].to(device),
+            )
+            scores.append(torch.sigmoid(logits).cpu().numpy())
+
+    scores = np.concatenate(scores)
+    p50, p95, p99 = np.quantile(scores, [0.50, 0.95, 0.99])
+    print(
+        f"{fold}: min={scores.min():.4f} max={scores.max():.4f} "
+        f"mean={scores.mean():.4f} p50={p50:.4f} "
+        f"p95={p95:.4f} p99={p99:.4f}"
+    )
+PY
 
 
+
+python -c "
+import json
+u = json.load(open('runs/unified-2026-11-28-130611-7ea902/evaluation/unified/max_f1/evaluation_report.json'))
+print('unified val PR-AUC:', u['validation']['ranking']['pr_auc'])
+print('unified val ROC-AUC:', u['validation']['ranking']['roc_auc'])
+print('unified val precision:', u['validation']['operational']['precision'])
+print('unified val recall:', u['validation']['operational']['recall'])
+"
+
+python -c "
+import torch, pickle, numpy as np
+from pathlib import Path
+from adapt_g.models.unified import UnifiedAdaptG, UnifiedConfig
+from adapt_g.models.unified.dataset import UnifiedDataset, collate_fn_factory
+from torch.utils.data import DataLoader
+
+device = 'cuda' if torch.cuda.is_available() else 'cpu'
+model = UnifiedAdaptG(UnifiedConfig()).to(device)
+model.load_state_dict(torch.load('runs/unified-2026-11-28-130611-7ea902/unified_model.pt', map_location=device))
+model.eval()
+
+ds = UnifiedDataset(Path('cache/ieee_cis'), 'val')
+loader = DataLoader(ds, batch_size=256, shuffle=False, collate_fn=collate_fn_factory(2))
+
+with torch.no_grad():
+    batch = next(iter(loader))
+    seq = batch['seq'].to(device); mask = batch['mask'].to(device); cur = batch['cur'].to(device)
+    gnn_X = batch['gnn_X'].to(device); gnn_adj = batch['gnn_adj'].to(device); gnn_root = batch['gnn_root'].to(device)
+    
+    t = model._encode_temporal(seq, mask, cur)
+    g = model._encode_graph(gnn_X, gnn_adj, gnn_root)
+    print('temporal vec std:', t.std().item(), 'mean:', t.mean().item())
+    print('graph vec std:', g.std().item(), 'mean:', g.mean().item())
+    print('temporal vec shape:', t.shape, 'graph vec shape:', g.shape)
+"
