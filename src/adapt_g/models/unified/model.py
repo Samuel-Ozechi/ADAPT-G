@@ -90,8 +90,10 @@ class UnifiedAdaptG(nn.Module):
         # excludes every position from masked pooling below.
         safe_pad_mask = pad_mask.clone()
         empty_rows = ~mask.any(dim=1)
-        safe_pad_mask[empty_rows, 0] = False
-        enc = self.temporal_encoder.encoder(x, src_key_padding_mask=safe_pad_mask)
+        if empty_rows.any():
+            safe_pad_mask[empty_rows, 0] = False
+        with torch.backends.cuda.sdp_kernel(enable_flash=False, enable_mem_efficient=False, enable_math=True):
+            enc = self.temporal_encoder.encoder(x, src_key_padding_mask=safe_pad_mask)
         m = mask.unsqueeze(-1).float()
         denom = m.sum(dim=1).clamp(min=1.0)
         pooled = (enc * m).sum(dim=1) / denom

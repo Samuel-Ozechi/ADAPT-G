@@ -1,39 +1,24 @@
-python scripts/train_unified.py \
-  --config configs/base.yaml \
-  --config configs/data/ieee_cis.yaml \
-  --cache-dir cache/ieee_cis \
-  --variant end_to_end \
-  --epochs 10 --batch-size 256 --lr 1e-3
+(.venv) samuel@optimusprime:~/ADAPT-G$ python scripts/train_unified.py --config configs/base.yaml --config configs/data/ieee_cis.yaml --cache-dir cache/ieee_cis --variant end_to_end --epochs 10 --batch-size 256 --lr 1e-3
+{"ts": "2026-11-28T13:06:11.070686+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "frozen refs loaded: baseline=baseline-2026-11-13-104140-4a00ae, transformer=transformer-2026-11-13-131620-b6fb3a, gnn=gnn-2026-11-19-105931-e3398d", "run_id": "unified-2026-11-28-130611-7ea902"}
+{"ts": "2026-11-28T13:06:56.545131+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "datasets: train=472432 val=59054 test=59054", "run_id": "unified-2026-11-28-130611-7ea902"}
+{"ts": "2026-11-28T13:06:56.639708+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "params before warmstart: 109953", "run_id": "unified-2026-11-28-130611-7ea902"}
+/home/samuel/ADAPT-G/scripts/train_unified.py:281: UserWarning: Anomaly Detection has been enabled. This mode will increase the runtime and should only be enabled for debugging.
+  with torch.autograd.detect_anomaly():
+/usr/lib/python3.12/contextlib.py:105: FutureWarning: `torch.backends.cuda.sdp_kernel()` is deprecated. In the future, this context manager will be removed. Please see `torch.nn.attention.sdpa_kernel()` for the new context manager, with updated signature.
+  self.gen = func(*args, **kwds)
+{"ts": "2026-11-28T13:11:15.816373+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 1/10 loss=1.1995 grad_norms={'temporal': 0.28467522302838216, 'graph': 0.14933049683040361, 'fusion': 0.3708128177037186, 'head': 0.40700831469087856}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
+{"ts": "2026-11-28T13:15:19.782101+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 2/10 loss=1.1677 grad_norms={'temporal': 0.4008200002121835, 'graph': 0.12280590290391367, 'fusion': 0.3612710581461769, 'head': 0.37369913729680865}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
+{"ts": "2026-11-28T13:19:23.499276+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 3/10 loss=1.1548 grad_norms={'temporal': 0.4252406028407108, 'graph': 0.14480375644437088, 'fusion': 0.3570539939458424, 'head': 0.38038302602837687}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
+{"ts": "2026-11-28T13:23:27.739240+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 4/10 loss=1.1512 grad_norms={'temporal': 0.43721865651925235, 'graph': 0.16271091472934668, 'fusion': 0.33153542716818923, 'head': 0.39199796898587164}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
+{"ts": "2026-11-28T13:27:31.984856+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 5/10 loss=1.1474 grad_norms={'temporal': 0.4553375242768362, 'graph': 0.17527419240602402, 'fusion': 0.3300666425473996, 'head': 0.3899746184093012}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
+{"ts": "2026-11-28T13:31:36.219098+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 6/10 loss=1.1420 grad_norms={'temporal': 0.4699216820017101, 'graph': 0.199198371620762, 'fusion': 0.3217348020729626, 'head': 0.37631152437864634}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
+{"ts": "2026-11-28T13:35:40.097435+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 7/10 loss=1.1402 grad_norms={'temporal': 0.47168098253683305, 'graph': 0.20709380945786107, 'fusion': 0.31154335882688267, 'head': 0.38539104536982943}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
+{"ts": "2026-11-28T13:39:45.456495+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 8/10 loss=1.1376 grad_norms={'temporal': 0.48150324867483335, 'graph': 0.22222488830804438, 'fusion': 0.30720841945961264, 'head': 0.37319031234261535}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
+{"ts": "2026-11-28T13:43:49.064169+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 9/10 loss=1.1350 grad_norms={'temporal': 0.4907914417778684, 'graph': 0.22576593673187142, 'fusion': 0.2952426433127337, 'head': 0.36985424883060264}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
+{"ts": "2026-11-28T13:47:54.110142+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 10/10 loss=1.1329 grad_norms={'temporal': 0.512325702790062, 'graph': 0.2382078445350039, 'fusion': 0.299028096823496, 'head': 0.3781533214553206}", "run_id": "unified-2026-11-28-130611-7ea902", "event": "epoch_end"}
+/usr/lib/python3.12/contextlib.py:105: FutureWarning: `torch.backends.cuda.sdp_kernel()` is deprecated. In the future, this context manager will be removed. Please see `torch.nn.attention.sdpa_kernel()` for the new context manager, with updated signature.
+  self.gen = func(*args, **kwds)
+{"ts": "2026-11-28T13:55:44.259202+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "AG-010 unified complete", "run_id": "unified-2026-11-28-130611-7ea902"}
+Wrote unified reference to runs/unified-2026-11-28-130611-7ea902
 
 
-
-# 1. Loss decreased monotonically
-python -c "
-import json
-d = json.load(open('runs/<unified_run_id>/loss_balance_report.json'))
-for e in d:
-    print(f\"epoch {e['epoch']}: loss={e['mean_loss']:.4f} grads={e['grad_norms']}\")
-"
-
-
-python scripts/train_unified.py \
-  --config configs/base.yaml \
-  --config configs/data/ieee_cis.yaml \
-  --cache-dir cache/ieee_cis \
-  --variant warmstart \
-  --epochs 10 --batch-size 256 --lr 1e-3
-
-
-
-
-
-  (.venv) samuel@optimusprime:~/ADAPT-G$ python scripts/train_unified.py   --config configs/base.yaml   --config configs/data/ieee_cis.yaml   --cache-dir cache/ieee_cis   --variant end_to_end   --epochs 10 --batch-size 256 --lr 1e-3
-{"ts": "2026-11-27T13:15:30.656055+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "frozen refs loaded: baseline=baseline-2026-11-13-104140-4a00ae, transformer=transformer-2026-11-13-131620-b6fb3a, gnn=gnn-2026-11-19-105931-e3398d", "run_id": "unified-2026-11-27-131530-cc819b"}
-{"ts": "2026-11-27T13:16:16.423273+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "datasets: train=472432 val=59054 test=59054", "run_id": "unified-2026-11-27-131530-cc819b"}
-{"ts": "2026-11-27T13:16:16.518880+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "params before warmstart: 109825", "run_id": "unified-2026-11-27-131530-cc819b"}
-{"ts": "2026-11-27T13:20:01.831517+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 1/10 loss=nan grad_norms={'temporal': nan, 'graph': nan, 'fusion': nan, 'head': nan}", "run_id": "unified-2026-11-27-131530-cc819b", "event": "epoch_end"}
-{"ts": "2026-11-27T13:23:31.723946+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 2/10 loss=nan grad_norms={'temporal': nan, 'graph': nan, 'fusion': nan, 'head': nan}", "run_id": "unified-2026-11-27-131530-cc819b", "event": "epoch_end"}
-{"ts": "2026-11-27T13:27:01.659810+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 3/10 loss=nan grad_norms={'temporal': nan, 'graph': nan, 'fusion': nan, 'head': nan}", "run_id": "unified-2026-11-27-131530-cc819b", "event": "epoch_end"}
-{"ts": "2026-11-27T13:30:30.637974+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 4/10 loss=nan grad_norms={'temporal': nan, 'graph': nan, 'fusion': nan, 'head': nan}", "run_id": "unified-2026-11-27-131530-cc819b", "event": "epoch_end"}
-{"ts": "2026-11-27T13:34:00.320310+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 5/10 loss=nan grad_norms={'temporal': nan, 'graph': nan, 'fusion': nan, 'head': nan}", "run_id": "unified-2026-11-27-131530-cc819b", "event": "epoch_end"}
-{"ts": "2026-11-27T13:37:30.324594+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "epoch 6/10 loss=nan grad_norms={'temporal': nan, 'graph': nan, 'fusion': nan, 'head': nan}", "run_id": "unified-2026-11-27-131530-cc819b", "event": "epoch_end"}

@@ -93,7 +93,10 @@ class TemporalTransformer(nn.Module):
         # these placeholder outputs from pooling.
         safe_pad_mask = pad_mask.clone()
         empty_rows = ~mask.any(dim=1)
-        safe_pad_mask[empty_rows, 0] = False
+        if empty_rows.any():
+            safe_pad_mask[empty_rows, 0] = False
+        # We use the standard attention implementation (non-efficient) to avoid
+        # NaN issues in the backward pass associated with some SDPA kernels.
         enc = self.encoder(x, src_key_padding_mask=safe_pad_mask)  # (B, L, d)
         # Masked mean pooling.
         m = mask.unsqueeze(-1).float()                # (B, L, 1)
