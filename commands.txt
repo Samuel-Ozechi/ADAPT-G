@@ -1,4 +1,64 @@
+(.venv) samuel@optimusprime:~/ADAPT-G$ python scripts/train_unified.py \
+  --config configs/base.yaml \
+  --config configs/data/ieee_cis.yaml \
+  --cache-dir cache/ieee_cis \
+  --variant end_to_end \
+  --epochs 20 --batch-size 256 --lr 3e-4 \
+  --pos-weight 3.0 --weight-decay 1e-4 \
+  --label-smoothing 0.05 --patience 3
+{"ts": "2026-11-28T15:19:54.346845+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "datasets: train=472432 val=59054 test=59054", "run_id": "unified-2026-11-28-151907-adda9b"}
+{"ts": "2026-11-28T15:19:54.448460+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "params: 28545", "run_id": "unified-2026-11-28-151907-adda9b"}
+Traceback (most recent call last):
+  File "/home/samuel/ADAPT-G/scripts/train_unified.py", line 386, in <module>
+    main()
+  File "/home/samuel/ADAPT-G/scripts/train_unified.py", line 264, in main
+    val_pr = _val_pr_auc(model, val_loader, device)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/samuel/ADAPT-G/scripts/train_unified.py", line 144, in _val_pr_auc
+    return float(average_precision_score(y, s))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/samuel/ADAPT-G/.venv/lib/python3.12/site-packages/sklearn/utils/_param_validation.py", line 218, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/samuel/ADAPT-G/.venv/lib/python3.12/site-packages/sklearn/metrics/_ranking.py", line 297, in average_precision_score
+    return _average_binary_score(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/samuel/ADAPT-G/.venv/lib/python3.12/site-packages/sklearn/metrics/_base.py", line 77, in _average_binary_score
+    return binary_metric(y_true, y_score, sample_weight=sample_weight)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/samuel/ADAPT-G/.venv/lib/python3.12/site-packages/sklearn/metrics/_ranking.py", line 250, in _binary_uninterpolated_average_precision
+    precision, recall, _ = precision_recall_curve(
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/samuel/ADAPT-G/.venv/lib/python3.12/site-packages/sklearn/utils/_param_validation.py", line 191, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/samuel/ADAPT-G/.venv/lib/python3.12/site-packages/sklearn/metrics/_ranking.py", line 1161, in precision_recall_curve
+    _, fps, _, tps, thresholds = confusion_matrix_at_thresholds(
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/samuel/ADAPT-G/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py", line 80, in inner_f
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/samuel/ADAPT-G/.venv/lib/python3.12/site-packages/sklearn/utils/_param_validation.py", line 191, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/samuel/ADAPT-G/.venv/lib/python3.12/site-packages/sklearn/metrics/_ranking.py", line 1021, in confusion_matrix_at_thresholds
+    _sort_inputs_and_compute_classification_thresholds(
+  File "/home/samuel/ADAPT-G/.venv/lib/python3.12/site-packages/sklearn/metrics/_ranking.py", line 896, in _sort_inputs_and_compute_classification_thresholds
+    assert_all_finite(y_score)
+  File "/home/samuel/ADAPT-G/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py", line 227, in assert_all_finite
+    _assert_all_finite(
+  File "/home/samuel/ADAPT-G/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py", line 137, in _assert_all_finite
+    _assert_all_finite_element_wise(
+  File "/home/samuel/ADAPT-G/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py", line 186, in _assert_all_finite_element_wise
+    raise ValueError(msg_err)
+ValueError: Input contains NaN.
+
+
+
+
+
 python scripts/train_unified.py \
+
   --config configs/base.yaml \
   --config configs/data/ieee_cis.yaml \
   --cache-dir cache/ieee_cis \

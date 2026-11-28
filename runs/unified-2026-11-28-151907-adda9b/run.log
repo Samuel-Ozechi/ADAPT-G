@@ -1,0 +1,2 @@
+{"ts": "2026-11-28T15:19:54.346898+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "datasets: train=472432 val=59054 test=59054", "run_id": "unified-2026-11-28-151907-adda9b"}
+{"ts": "2026-11-28T15:19:54.448510+00:00", "level": "INFO", "logger": "adapt_g.unified", "msg": "params: 28545", "run_id": "unified-2026-11-28-151907-adda9b"}
