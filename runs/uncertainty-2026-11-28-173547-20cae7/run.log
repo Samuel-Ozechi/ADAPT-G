@@ -1,0 +1,5 @@
+{"ts": "2026-11-28T17:35:47.337303+00:00", "level": "INFO", "logger": "adapt_g.ag011", "msg": "loaded unified checkpoint from runs/unified-2026-11-28-153756-3fbb8b/unified_model.pt", "run_id": "uncertainty-2026-11-28-173547-20cae7", "ticket": "AG-011"}
+{"ts": "2026-11-28T17:35:56.772397+00:00", "level": "INFO", "logger": "adapt_g.ag011", "msg": "running MC Dropout n=20 on val...", "run_id": "uncertainty-2026-11-28-173547-20cae7"}
+{"ts": "2026-11-28T17:36:35.092057+00:00", "level": "INFO", "logger": "adapt_g.ag011", "msg": "running MC Dropout n=20 on test...", "run_id": "uncertainty-2026-11-28-173547-20cae7"}
+{"ts": "2026-11-28T17:38:00.902869+00:00", "level": "INFO", "logger": "adapt_g.ag011", "msg": "threshold=0.2643 (rule=max_f1 on val MC mean)", "run_id": "uncertainty-2026-11-28-173547-20cae7"}
+{"ts": "2026-11-28T17:38:01.122364+00:00", "level": "INFO", "logger": "adapt_g.ag011", "msg": "AG-011 complete", "run_id": "uncertainty-2026-11-28-173547-20cae7", "ticket": "AG-011"}

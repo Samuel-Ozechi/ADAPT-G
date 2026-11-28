@@ -1,4 +1,4 @@
-((.venv) ) apple@apples-MacBook-Pro ADAPT-G % python scripts/evaluate_uncertainty.py \
+python scripts/evaluate_uncertainty.py \
   --config configs/base.yaml \
   --config configs/data/ieee_cis.yaml \
   --cache-dir cache/ieee_cis \
@@ -18,3 +18,29 @@ print('Selective prediction (MC):')
 for row in r['mc_dropout']['selective_prediction']['coverage_rows']:
     print(f\"  coverage={row['coverage']:.2f}: precision={row['precision']:.4f} recall={row['recall']:.4f}\")
 "
+
+(.venv) samuel@optimusprime:~/ADAPT-G$ python scripts/evaluate_uncertainty.py \
+  --config configs/base.yaml \
+  --config configs/data/ieee_cis.yaml \
+  --cache-dir cache/ieee_cis \
+  --unified-run runs/unified-2026-11-28-153756-3fbb8b \
+  --n-samples 20
+{"ts": "2026-11-28T17:35:47.337260+00:00", "level": "INFO", "logger": "adapt_g.ag011", "msg": "loaded unified checkpoint from runs/unified-2026-11-28-153756-3fbb8b/unified_model.pt", "run_id": "uncertainty-2026-11-28-173547-20cae7", "ticket": "AG-011"}
+{"ts": "2026-11-28T17:35:56.772357+00:00", "level": "INFO", "logger": "adapt_g.ag011", "msg": "running MC Dropout n=20 on val...", "run_id": "uncertainty-2026-11-28-173547-20cae7"}
+{"ts": "2026-11-28T17:36:35.092005+00:00", "level": "INFO", "logger": "adapt_g.ag011", "msg": "running MC Dropout n=20 on test...", "run_id": "uncertainty-2026-11-28-173547-20cae7"}
+{"ts": "2026-11-28T17:38:00.902826+00:00", "level": "INFO", "logger": "adapt_g.ag011", "msg": "threshold=0.2643 (rule=max_f1 on val MC mean)", "run_id": "uncertainty-2026-11-28-173547-20cae7"}
+{"ts": "2026-11-28T17:38:01.122336+00:00", "level": "INFO", "logger": "adapt_g.ag011", "msg": "AG-011 complete", "run_id": "uncertainty-2026-11-28-173547-20cae7", "ticket": "AG-011"}
+Wrote uncertainty analysis to runs/uncertainty-2026-11-28-173547-20cae7
+
+MC error-detection AUROC: 0.6886074610276549
+MC Brier: 0.04228823259472847
+Det Brier: 0.040274571627378464
+Brier delta (MC - det): 0.002013660967350006
+ECE delta (MC - det): 0.01631357182868505
+
+Selective prediction (MC):
+  coverage=0.50: precision=0.0000 recall=0.0000
+  coverage=0.70: precision=0.0000 recall=0.0000
+  coverage=0.80: precision=0.2857 recall=0.0018
+  coverage=0.90: precision=0.1290 recall=0.0057
+  coverage=0.95: precision=0.1818 recall=0.0253
