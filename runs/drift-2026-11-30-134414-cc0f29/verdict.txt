@@ -1,0 +1,1 @@
+STRONG DRIFT: Option B is a valid testbed. Proceed to Phase 2 (four-window split) and Phase 3 (generator extrapolation).

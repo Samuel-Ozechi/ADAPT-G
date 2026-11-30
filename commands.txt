@@ -1,54 +1,5 @@
-(.venv) samuel@optimusprime:~/ADAPT-G$ python scripts/generative_feasibility.py   --config configs/base.yaml   --config configs/data/ieee_cis.yaml   --n-synthetic 10000   --epochs 30
-{"ts": "2026-11-30T12:17:51.152335+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "real fraud train: 16599, val: 59054, test: 59054", "run_id": "feasibility-2026-11-30-121744-0d7ce0", "ticket": "AG-012"}
-{"ts": "2026-11-30T12:17:51.187871+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "generator feature dim: 46", "run_id": "feasibility-2026-11-30-121744-0d7ce0", "ticket": "AG-012"}
-{"ts": "2026-11-30T12:17:51.187953+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "training copula...", "run_id": "feasibility-2026-11-30-121744-0d7ce0"}
-{"ts": "2026-11-30T12:17:51.194908+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "training diffusion (30 epochs)...", "run_id": "feasibility-2026-11-30-121744-0d7ce0"}
-{"ts": "2026-11-30T12:18:03.204342+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "training LightGBM: real only, class-weighted", "run_id": "feasibility-2026-11-30-121744-0d7ce0"}
-{"ts": "2026-11-30T12:18:05.835904+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "training LightGBM: real only, no weighting", "run_id": "feasibility-2026-11-30-121744-0d7ce0"}
-{"ts": "2026-11-30T12:18:12.767635+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "training LightGBM: real + SMOTE-style", "run_id": "feasibility-2026-11-30-121744-0d7ce0"}
-{"ts": "2026-11-30T12:19:16.433550+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "training LightGBM: real + copula", "run_id": "feasibility-2026-11-30-121744-0d7ce0"}
-{"ts": "2026-11-30T12:19:25.450319+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "training LightGBM: real + diffusion", "run_id": "feasibility-2026-11-30-121744-0d7ce0"}
-{"ts": "2026-11-30T12:19:34.535310+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "AG-012 complete. Copula: GO-WITH-CAUTION, Diffusion: GO-WITH-CAUTION", "run_id": "feasibility-2026-11-30-121744-0d7ce0", "ticket": "AG-012"}
-Wrote feasibility report to runs/feasibility-2026-11-30-121744-0d7ce0
-
-python -c "
-import json
-r = json.load(open('runs/<ag012_run_id>/feasibility_report.json'))
-print('=== Downstream utility ===')
-for name, u in r['utility'].items():
-    print(f'{name}: PR-AUC {u[\"pr_auc\"]:.4f}, ROC-AUC {u[\"roc_auc\"]:.4f}')
-print()
-print('=== Lift over real-only-weighted ===')
-for k, v in r['lift_over_base'].items():
-    print(f'{k}: {v:+.4f}')
-print()
-print('=== Quality ===')
-for name, q in r['quality'].items():
-    print(f'{name}: validity={q[\"validity\"][\"validity\"]:.4f}, '
-          f'memorization_rate={q[\"memorization\"][\"memorization_rate\"]:.4f}, '
-          f'diversity_ratio={q[\"diversity_ratio\"]:.4f}')
-print()
-print('=== Decisions ===')
-for name, d in r['decision'].items():
-    print(f'{name}: {d[\"decision\"]}, checks={d[\"checks\"]}')
-"
-
-=== Downstream utility ===
-real_only_weighted: PR-AUC 0.4682, ROC-AUC 0.8779
-real_only_unweighted: PR-AUC 0.4639, ROC-AUC 0.8732
-real_plus_smote: PR-AUC 0.4577, ROC-AUC 0.8756
-real_plus_copula: PR-AUC 0.4582, ROC-AUC 0.8739
-real_plus_diffusion: PR-AUC 0.4556, ROC-AUC 0.8703
-
-=== Lift over real-only-weighted ===
-smote: -0.0105
-copula: -0.0100
-diffusion: -0.0126
-
-=== Quality ===
-copula: validity=1.0000, memorization_rate=0.0000, diversity_ratio=1.0006
-diffusion: validity=1.0000, memorization_rate=0.0000, diversity_ratio=0.3641
-
-=== Decisions ===
-copula: GO-WITH-CAUTION, checks={'validity_pass': True, 'realism_pass': False, 'diversity_pass': True, 'memorization_pass': True, 'utility_pass': False}
-diffusion: GO-WITH-CAUTION, checks={'validity_pass': True, 'realism_pass': False, 'diversity_pass': False, 'memorization_pass': True, 'utility_pass': False}
+python scripts/cache_inputs_4win.py \
+  --config configs/base.yaml \
+  --config configs/data/ieee_cis.yaml \
+  --out cache/ieee_cis_4win \
+  --w0-frac 0.60 --w1-frac 0.10 --w2-frac 0.15 --w3-frac 0.15
