@@ -11,7 +11,7 @@ Usage:
     --config configs/base.yaml \
     --config configs/data/ieee_cis.yaml \
     --n-synthetic 10000 \
-    --epochs 30
+    --epochs 100
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ from adapt_g.data.loader import join_identity, load_identity, load_transactions
 from adapt_g.data.splits import chronological_split
 from adapt_g.generative import (
     CopulaGenerator, DiffusionGenerator, GEN_CAT_COLS, GEN_NUM_COLS,
-    GeneratorPreprocessor, check_memorization, check_validity,
+    GeneratorPreprocessor, check_memorization, check_validity, repair_generated,
 )
 from adapt_g.logging_utils import get_logger
 from adapt_g.manifest import new_run_id, write_manifest
@@ -113,7 +113,7 @@ def _load_cli_config(argv: list[str] | None = None) -> tuple[dict, argparse.Name
     )
     ap.add_argument("--extra-config", action="append", default=[])
     ap.add_argument("--n-synthetic", type=int, default=10000)
-    ap.add_argument("--epochs", type=int, default=30)
+    ap.add_argument("--epochs", type=int, default=100)
     ap.add_argument("--diffusion-batch-size", type=int, default=256)
     args = ap.parse_args(argv)
 
@@ -160,13 +160,18 @@ def main() -> None:
     logger.info(f"training diffusion ({args.epochs} epochs)...",
                 extra={"run_id": run_id})
     diffusion = DiffusionGenerator(
-        dim=X_real_fraud.shape[1], epochs=args.epochs, batch_size=args.diffusion_batch_size,
+        dim=X_real_fraud.shape[1], epochs=args.epochs,
+        batch_size=args.diffusion_batch_size, hidden=512, depth=6,
     ).fit(X_real_fraud, cond_label=1, seed=seed)
     X_diffusion = diffusion.sample(args.n_synthetic, cond_label=1, seed=seed)
 
     # ---- Inverse-transform to DataFrames ----
-    gen_copula_df = prep.inverse_transform(X_copula)
-    gen_diffusion_df = prep.inverse_transform(X_diffusion)
+    gen_copula_df = repair_generated(
+        prep.inverse_transform(X_copula), real_fraud_train, seed=seed,
+    )
+    gen_diffusion_df = repair_generated(
+        prep.inverse_transform(X_diffusion), real_fraud_train, seed=seed,
+    )
     # Attach isFraud=1 (they are synthetic frauds by construction).
     gen_copula_df["isFraud"] = 1
     gen_diffusion_df["isFraud"] = 1
@@ -225,18 +230,18 @@ def main() -> None:
     logger.info("training LightGBM: real only, class-weighted", extra={"run_id": run_id})
     utility = {}
     utility["real_only_weighted"] = _train_eval_lgbm(
-        train, test, feat_cols + ["isFraud"], seed, pos_weight=pos_weight,
+        train, test, feat_cols, seed, pos_weight=pos_weight,
     )
 
     logger.info("training LightGBM: real only, no weighting", extra={"run_id": run_id})
     utility["real_only_unweighted"] = _train_eval_lgbm(
-        train, test, feat_cols + ["isFraud"], seed, pos_weight=1.0,
+        train, test, feat_cols, seed, pos_weight=1.0,
     )
 
     logger.info("training LightGBM: real + SMOTE-style", extra={"run_id": run_id})
     smote_aug = _smote_augment(train, target_fraud=len(real_fraud_train) + args.n_synthetic, seed=seed)
     utility["real_plus_smote"] = _train_eval_lgbm(
-        smote_aug, test, feat_cols + ["isFraud"], seed, pos_weight=1.0,
+        smote_aug, test, feat_cols, seed, pos_weight=1.0,
     )
 
     logger.info("training LightGBM: real + copula", extra={"run_id": run_id})
@@ -264,13 +269,19 @@ def main() -> None:
 
     combined_copula = pd.concat([train, _align_generated(gen_copula_df)], ignore_index=True)
     utility["real_plus_copula"] = _train_eval_lgbm(
-        combined_copula, test, feat_cols + ["isFraud"], seed, pos_weight=1.0,
+        combined_copula, test, feat_cols, seed, pos_weight=1.0,
     )
 
     logger.info("training LightGBM: real + diffusion", extra={"run_id": run_id})
     combined_diff = pd.concat([train, _align_generated(gen_diffusion_df)], ignore_index=True)
     utility["real_plus_diffusion"] = _train_eval_lgbm(
-        combined_diff, test, feat_cols + ["isFraud"], seed, pos_weight=1.0,
+        combined_diff, test, feat_cols, seed, pos_weight=1.0,
+    )
+
+    # Sanity check: real-only should not achieve near-perfect PR-AUC.
+    assert utility["real_only_weighted"]["pr_auc"] < 0.95, (
+        f"Suspiciously high PR-AUC: {utility['real_only_weighted']['pr_auc']}. "
+        "Check for label leakage in feat_cols."
     )
 
     # ---- Go/no-go decision ----
