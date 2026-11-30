@@ -11,3 +11,24 @@
 {"ts": "2026-11-30T11:35:52.959707+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "AG-012 complete. Copula: NO-GO, Diffusion: NO-GO", "run_id": "feasibility-2026-11-30-113411-a75dbc", "ticket": "AG-012"}
 Wrote feasibility report to runs/feasibility-2026-11-30-113411-a75dbc
 
+python -c "
+import json
+r = json.load(open('runs/<ag012_run_id>/feasibility_report.json'))
+print('=== Downstream utility ===')
+for name, u in r['utility'].items():
+    print(f'{name}: PR-AUC {u[\"pr_auc\"]:.4f}, ROC-AUC {u[\"roc_auc\"]:.4f}')
+print()
+print('=== Lift over real-only-weighted ===')
+for k, v in r['lift_over_base'].items():
+    print(f'{k}: {v:+.4f}')
+print()
+print('=== Quality ===')
+for name, q in r['quality'].items():
+    print(f'{name}: validity={q[\"validity\"][\"validity\"]:.4f}, '
+          f'memorization_rate={q[\"memorization\"][\"memorization_rate\"]:.4f}, '
+          f'diversity_ratio={q[\"diversity_ratio\"]:.4f}')
+print()
+print('=== Decisions ===')
+for name, d in r['decision'].items():
+    print(f'{name}: {d[\"decision\"]}, checks={d[\"checks\"]}')
+"
