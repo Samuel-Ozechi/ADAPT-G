@@ -1,0 +1,236 @@
+{
+  "n_synthetic": 10000,
+  "generator_feature_dim": 46,
+  "baseline_pr_auc_real_only_weighted": 1.0,
+  "utility": {
+    "real_only_weighted": {
+      "pr_auc": 1.0,
+      "roc_auc": 0.9999999999999999,
+      "n_train": 472432,
+      "n_train_fraud": 16599
+    },
+    "real_only_unweighted": {
+      "pr_auc": 1.0,
+      "roc_auc": 1.0,
+      "n_train": 472432,
+      "n_train_fraud": 16599
+    },
+    "real_plus_smote": {
+      "pr_auc": 1.0,
+      "roc_auc": 1.0,
+      "n_train": 482432,
+      "n_train_fraud": 26599
+    },
+    "real_plus_copula": {
+      "pr_auc": 1.0,
+      "roc_auc": 0.9999999999999999,
+      "n_train": 482432,
+      "n_train_fraud": 26599
+    },
+    "real_plus_diffusion": {
+      "pr_auc": 1.0,
+      "roc_auc": 1.0,
+      "n_train": 482432,
+      "n_train_fraud": 26599
+    }
+  },
+  "lift_over_base": {
+    "smote": 0.0,
+    "copula": 0.0,
+    "diffusion": 0.0
+  },
+  "quality": {
+    "copula": {
+      "name": "copula",
+      "validity": {
+        "n": 10000,
+        "validity": 0.1552,
+        "per_rule": {
+          "TransactionAmt>0": 0.7399,
+          "ProductCD_valid": 1.0,
+          "card4_valid": 1.0,
+          "card6_valid": 1.0,
+          "addr_nonneg": 0.9997,
+          "D_nonneg": 0.4073,
+          "C_nonneg": 0.5006
+        }
+      },
+      "diversity_within_generated": 5.230467319488525,
+      "diversity_within_real": 5.227355480194092,
+      "diversity_ratio": 1.000595298962587,
+      "memorization": {
+        "n_gen": 10000,
+        "n_real": 16599,
+        "eps_quantile": 0.01,
+        "distance_threshold": 0.0,
+        "mean_gen_nn_distance": 2.747967577505112,
+        "min_gen_nn_distance": 1.248261570930481,
+        "mean_real_nn_distance": 0.28452599181077654,
+        "memorization_count": 0,
+        "memorization_rate": 0.0,
+        "diversity_ratio": 9.658054647368182
+      },
+      "n_generated": 10000,
+      "n_validity_pass": 7399
+    },
+    "diffusion": {
+      "name": "diffusion",
+      "validity": {
+        "n": 10000,
+        "validity": 0.1273,
+        "per_rule": {
+          "TransactionAmt>0": 0.9719,
+          "ProductCD_valid": 1.0,
+          "card4_valid": 1.0,
+          "card6_valid": 1.0,
+          "addr_nonneg": 1.0,
+          "D_nonneg": 0.4804,
+          "C_nonneg": 0.2707
+        }
+      },
+      "diversity_within_generated": 2.1183156967163086,
+      "diversity_within_real": 5.227355480194092,
+      "diversity_ratio": 0.4052365875522312,
+      "memorization": {
+        "n_gen": 10000,
+        "n_real": 16599,
+        "eps_quantile": 0.01,
+        "distance_threshold": 0.0,
+        "mean_gen_nn_distance": 1.2445723083615303,
+        "min_gen_nn_distance": 0.5234215259552002,
+        "mean_real_nn_distance": 0.28452599181077654,
+        "memorization_count": 0,
+        "memorization_rate": 0.0,
+        "diversity_ratio": 4.374195483656308
+      },
+      "n_generated": 10000,
+      "n_validity_pass": 9719
+    }
+  },
+  "realism": {
+    "copula": {
+      "TransactionAmt": {
+        "ks_stat": 0.263790216278089,
+        "p_value": 0.0
+      },
+      "card1": {
+        "ks_stat": 0.06973071269353581,
+        "p_value": 7.928051549157784e-27
+      },
+      "card2": {
+        "ks_stat": 0.15612906330988519,
+        "p_value": 4.054623508219647e-132
+      },
+      "addr1": {
+        "ks_stat": 0.1489180403017859,
+        "p_value": 1.752738970955854e-99
+      },
+      "addr2": {
+        "ks_stat": 0.527029366822653,
+        "p_value": 0.0
+      },
+      "D1": {
+        "ks_stat": 0.3554685493603668,
+        "p_value": 0.0
+      },
+      "D2": {
+        "ks_stat": 0.3236,
+        "p_value": 1.4195e-320
+      },
+      "D10": {
+        "ks_stat": 0.3533,
+        "p_value": 0.0
+      },
+      "D15": {
+        "ks_stat": 0.3217,
+        "p_value": 0.0
+      },
+      "C1": {
+        "ks_stat": 0.4379,
+        "p_value": 0.0
+      },
+      "C13": {
+        "ks_stat": 0.4406,
+        "p_value": 0.0
+      },
+      "C14": {
+        "ks_stat": 0.4655416169648774,
+        "p_value": 0.0
+      }
+    },
+    "diffusion": {
+      "TransactionAmt": {
+        "ks_stat": 0.17667869148743898,
+        "p_value": 7.495891301797566e-171
+      },
+      "card1": {
+        "ks_stat": 0.17546240134947888,
+        "p_value": 1.6955759332389383e-168
+      },
+      "card2": {
+        "ks_stat": 0.22412408984326793,
+        "p_value": 2.1772034149407515e-273
+      },
+      "addr1": {
+        "ks_stat": 0.3094841084901156,
+        "p_value": 0.0
+      },
+      "addr2": {
+        "ks_stat": 0.502229366822653,
+        "p_value": 0.0
+      },
+      "D1": {
+        "ks_stat": 0.3621335988414192,
+        "p_value": 0.0
+      },
+      "D2": {
+        "ks_stat": 0.3795841168996188,
+        "p_value": 1.0153e-320
+      },
+      "D10": {
+        "ks_stat": 0.3696,
+        "p_value": 0.0
+      },
+      "D15": {
+        "ks_stat": 0.46502741312741314,
+        "p_value": 0.0
+      },
+      "C1": {
+        "ks_stat": 0.4754633110428339,
+        "p_value": 0.0
+      },
+      "C13": {
+        "ks_stat": 0.3926397072112777,
+        "p_value": 0.0
+      },
+      "C14": {
+        "ks_stat": 0.4587,
+        "p_value": 0.0
+      }
+    },
+    "copula_median_p": 0.0,
+    "diffusion_median_p": 0.0
+  },
+  "decision": {
+    "copula": {
+      "checks": {
+        "validity_pass": false,
+        "realism_pass": false,
+        "diversity_pass": true,
+        "memorization_pass": true,
+        "utility_pass": false
+      },
+      "decision": "NO-GO"
+    },
+    "diffusion": {
+      "checks": {
+        "validity_pass": false,
+        "realism_pass": false,
+        "diversity_pass": false,
+        "memorization_pass": true,
+        "utility_pass": false
+      },
+      "decision": "NO-GO"
+    }
+  }
+}

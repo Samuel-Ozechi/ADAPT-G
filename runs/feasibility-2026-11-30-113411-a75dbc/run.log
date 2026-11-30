@@ -1,0 +1,10 @@
+{"ts": "2026-11-30T11:34:18.240633+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "real fraud train: 16599, val: 59054, test: 59054", "run_id": "feasibility-2026-11-30-113411-a75dbc", "ticket": "AG-012"}
+{"ts": "2026-11-30T11:34:18.276220+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "generator feature dim: 46", "run_id": "feasibility-2026-11-30-113411-a75dbc", "ticket": "AG-012"}
+{"ts": "2026-11-30T11:34:18.276280+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "training copula...", "run_id": "feasibility-2026-11-30-113411-a75dbc"}
+{"ts": "2026-11-30T11:34:18.287202+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "training diffusion (30 epochs)...", "run_id": "feasibility-2026-11-30-113411-a75dbc"}
+{"ts": "2026-11-30T11:34:23.666767+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "training LightGBM: real only, class-weighted", "run_id": "feasibility-2026-11-30-113411-a75dbc"}
+{"ts": "2026-11-30T11:34:25.044168+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "training LightGBM: real only, no weighting", "run_id": "feasibility-2026-11-30-113411-a75dbc"}
+{"ts": "2026-11-30T11:34:31.229311+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "training LightGBM: real + SMOTE-style", "run_id": "feasibility-2026-11-30-113411-a75dbc"}
+{"ts": "2026-11-30T11:35:34.514128+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "training LightGBM: real + copula", "run_id": "feasibility-2026-11-30-113411-a75dbc"}
+{"ts": "2026-11-30T11:35:43.387867+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "training LightGBM: real + diffusion", "run_id": "feasibility-2026-11-30-113411-a75dbc"}
+{"ts": "2026-11-30T11:35:52.959743+00:00", "level": "INFO", "logger": "adapt_g.ag012", "msg": "AG-012 complete. Copula: NO-GO, Diffusion: NO-GO", "run_id": "feasibility-2026-11-30-113411-a75dbc", "ticket": "AG-012"}

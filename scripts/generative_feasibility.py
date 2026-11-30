@@ -254,7 +254,10 @@ def main() -> None:
             if out[c].isna().any():
                 fill_vals = real_fraud_train[c].dropna()
                 if len(fill_vals) > 0:
-                    out[c] = out[c].fillna(fill_vals.sample(len(out), replace=True, random_state=seed).values)
+                    # pandas fillna expects a scalar or Series. 
+                    # We convert the sampled values to a Series with the same index as 'out'.
+                    samples = fill_vals.sample(len(out), replace=True, random_state=seed).values
+                    out[c] = out[c].fillna(pd.Series(samples, index=out.index))
                 else:
                     out[c] = 0.0
         return out
