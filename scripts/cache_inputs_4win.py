@@ -101,18 +101,27 @@ def _cache_one_window(
     return meta
 
 
-def main() -> None:
+def _load_cli_config(argv: list[str] | None = None) -> tuple[dict, argparse.Namespace]:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/base.yaml")
+    ap.add_argument(
+        "--config", action="append", default=None,
+        help="YAML config to load; repeat to deep-merge configs in order",
+    )
     ap.add_argument("--extra-config", action="append", default=[])
     ap.add_argument("--out", default="cache/ieee_cis_4win")
     ap.add_argument("--w0-frac", type=float, default=0.60)
     ap.add_argument("--w1-frac", type=float, default=0.10)
     ap.add_argument("--w2-frac", type=float, default=0.15)
     ap.add_argument("--w3-frac", type=float, default=0.15)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
-    cfg = load_config(args.config, *args.extra_config)
+    config_paths = args.config or ["configs/base.yaml"]
+    config_paths.extend(args.extra_config)
+    return load_config(*config_paths), args
+
+
+def main() -> None:
+    cfg, args = _load_cli_config()
     set_seed(int(cfg["project"]["seed"]))
     run_id = new_run_id("cache4win")
     run_dir = Path(cfg["paths"]["runs"]) / run_id
