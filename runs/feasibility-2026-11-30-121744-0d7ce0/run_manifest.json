@@ -1,8 +1,8 @@
 {
-  "run_id": "feasibility-2026-11-30-113411-a75dbc",
+  "run_id": "feasibility-2026-11-30-121744-0d7ce0",
   "tag": "unknown",
-  "created_utc": "2026-11-30T11:35:52.957850+00:00",
-  "git_commit": "337a13b7aa692ff94bdcf3e7af69f682d20a9d70",
+  "created_utc": "2026-11-30T12:19:34.533441+00:00",
+  "git_commit": "18ec2b5a25ed39abee11c40d0a842db165fc9193",
   "config_hash": "80e0bab28ef12b5b",
   "config": {
     "project": {
@@ -114,6 +114,6 @@
   "extra": {
     "ticket": "AG-012",
     "n_synthetic": 10000,
-    "diffusion_decision": "NO-GO"
+    "diffusion_decision": "GO-WITH-CAUTION"
   }
 }
