@@ -1,4 +1,4 @@
-"""AG-010: cache (sequence, snapshot) inputs for train/val/test.
+"""Cache (sequence, snapshot) inputs for train/val/test.
 
 Run once. Subsequent unified training loads snapshots, sequences, and aligned
 per-row IDs, labels, and timestamps from the generated cache.
