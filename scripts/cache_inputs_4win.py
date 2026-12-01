@@ -60,7 +60,7 @@ def _cache_one_window(
     build = build_temporal_graph(edges_source_df, graph_cfg)
 
     seq, mask, cur = _build_sequences_for_fold(
-        window_df, seq_cfg, product_vocab, amount_median, amount_std,
+        window_df, seq_cfg, product_vocab, amount_median, amount_std
     )
     snapshots = _build_snapshots_for_fold(
         window_df, build, sampler_cfg, id_col, time_col,

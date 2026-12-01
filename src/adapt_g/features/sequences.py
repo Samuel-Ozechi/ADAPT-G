@@ -83,6 +83,8 @@ def _build_sequences_for_fold(
     df: pd.DataFrame,
     cfg: SequenceConfig,
     product_vocab: dict[str, int],
+    amount_median: float,
+    amount_std: float,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Return (sequences, masks, current_features) arrays in df row order."""
     n = len(df)
@@ -95,9 +97,10 @@ def _build_sequences_for_fold(
                         kind="mergesort").reset_index(drop=True)
 
     amt = df[cfg.amount_col].astype(float).to_numpy()
-    # Fixed transform keeps a transaction's feature values invariant when
-    # later rows are added to the dataset.
-    amt_scaled = np.log1p(np.maximum(amt, 0.0))
+    # Apply standardization using provided median/std to ensure consistency
+    amt_standardized = (amt - amount_median) / (amount_std or 1.0)
+    amt_log = np.log1p(np.maximum(amt_standardized, 0.0))
+    
     dt = df[cfg.time_col].astype(float).to_numpy()
     prod = _encode_products(df[cfg.product_col], product_vocab)
 
@@ -129,12 +132,12 @@ def _build_sequences_for_fold(
             if m > 0:
                 gaps = (t_now - dt[prior_positions]).astype(np.float32)
                 for ii, p in enumerate(prior_positions):
-                    seq_out[pos, L - m + ii, 0] = amt_scaled[p]
+                    seq_out[pos, L - m + ii, 0] = amt_log[p]
                     seq_out[pos, L - m + ii, 1] = gaps[ii]
                     seq_out[pos, L - m + ii, 2] = np.log1p(max(gaps[ii], 0.0))
                     seq_out[pos, L - m + ii, 3] = float(prod[p])
                     mask_out[pos, L - m + ii] = True
-            cur_out[pos, 0] = amt_scaled[pos]
+            cur_out[pos, 0] = amt_log[pos]
             cur_out[pos, 1] = float(amt[pos] == 0.0)
             cur_out[pos, 2] = float(prod[pos])
             cur_out[pos, 3] = float(df.iloc[pos]["has_identity"]) if "has_identity" in df.columns else 0.0

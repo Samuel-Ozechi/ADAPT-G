@@ -1,0 +1,5 @@
+{"ts": "2026-11-30T14:38:13.270680+00:00", "level": "INFO", "logger": "adapt_g.cache4win", "msg": "split: W0=354324 W1=59054 W2=88581 W3=88581", "run_id": "cache4win-2026-11-30-143806-8d28b8", "ticket": "AG-012-B"}
+{"ts": "2026-11-30T14:38:13.291638+00:00", "level": "INFO", "logger": "adapt_g.cache4win", "msg": "caching W0...", "run_id": "cache4win-2026-11-30-143806-8d28b8"}
+{"ts": "2026-12-01T02:55:32.255276+00:00", "level": "INFO", "logger": "adapt_g.cache4win", "msg": "caching W1...", "run_id": "cache4win-2026-11-30-143806-8d28b8"}
+{"ts": "2026-12-01T04:44:18.420702+00:00", "level": "INFO", "logger": "adapt_g.cache4win", "msg": "caching W2...", "run_id": "cache4win-2026-11-30-143806-8d28b8"}
+{"ts": "2026-12-01T07:35:39.089038+00:00", "level": "INFO", "logger": "adapt_g.cache4win", "msg": "caching W3...", "run_id": "cache4win-2026-11-30-143806-8d28b8"}

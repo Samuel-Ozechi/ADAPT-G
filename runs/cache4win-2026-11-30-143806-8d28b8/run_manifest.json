@@ -1,0 +1,122 @@
+{
+  "run_id": "cache4win-2026-11-30-143806-8d28b8",
+  "tag": "unknown",
+  "created_utc": "2026-12-01T10:47:45.862465+00:00",
+  "git_commit": "c3f4a46d07c7be889450f40d753e38d75ad94ccd",
+  "config_hash": "80e0bab28ef12b5b",
+  "config": {
+    "project": {
+      "name": "adapt-g",
+      "seed": 42
+    },
+    "paths": {
+      "data_raw": "data/raw/ieee_cis",
+      "runs": "runs"
+    },
+    "logging": {
+      "level": "INFO",
+      "json": true
+    },
+    "data": {
+      "transaction_file": "train_transaction.csv",
+      "identity_file": "train_identity.csv",
+      "id_column": "TransactionID",
+      "target_column": "isFraud",
+      "time_column": "TransactionDT"
+    },
+    "split": {
+      "train_end_q": 0.8,
+      "val_end_q": 0.9
+    },
+    "fields": {
+      "card": [
+        "card1",
+        "card2",
+        "card3",
+        "card4",
+        "card5",
+        "card6"
+      ],
+      "address": [
+        "addr1",
+        "addr2"
+      ],
+      "email": [
+        "P_emaildomain",
+        "R_emaildomain"
+      ],
+      "vesta_c": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14"
+      ],
+      "vesta_d": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15"
+      ],
+      "vesta_m": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6",
+        "M7",
+        "M8",
+        "M9"
+      ],
+      "vesta_v_prefix": "V",
+      "identity_prefix": "id_",
+      "device": [
+        "DeviceType",
+        "DeviceInfo"
+      ]
+    }
+  },
+  "dataset_version": "ieee_cis",
+  "split_boundaries": {
+    "t0_max": 8745782.399999999,
+    "t1_max": 10437998.1,
+    "t2_max": 13151845.999999998,
+    "q0": 0.6,
+    "q1": 0.7,
+    "q2": 0.85,
+    "n_W0": 354324,
+    "n_W1": 59054,
+    "n_W2": 88581,
+    "n_W3": 88581,
+    "fraud_rate_W0": 0.03383344057980831,
+    "fraud_rate_W1": 0.04318081755681241,
+    "fraud_rate_W2": 0.03434145019812375,
+    "fraud_rate_W3": 0.03480430340592226
+  },
+  "synthetic_fixture": false,
+  "extra": {
+    "ticket": "AG-012-B",
+    "phase": "cache_4win"
+  }
+}
