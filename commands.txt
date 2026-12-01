@@ -1,13 +1,25 @@
-(.venv) samuel@optimusprime:~/ADAPT-G$ source .venv/bin/activate && python scripts/cache_inputs_4win.py --config configs/base.yaml --config configs/data/ieee_cis.yaml --out cache/ieee_cis_4win --w0-frac 0.60 --w1-frac 0.10 --w2-frac 0.15 --w3-frac 0.15
-{"ts": "2026-11-30T14:38:13.270614+00:00", "level": "INFO", "logger": "adapt_g.cache4win", "msg": "split: W0=354324 W1=59054 W2=88581 W3=88581", "run_id": "cache4win-2026-11-30-143806-8d28b8", "ticket": "AG-012-B"}
-{"ts": "2026-11-30T14:38:13.291596+00:00", "level": "INFO", "logger": "adapt_g.cache4win", "msg": "caching W0...", "run_id": "cache4win-2026-11-30-143806-8d28b8"}
-{"ts": "2026-12-01T02:55:32.255224+00:00", "level": "INFO", "logger": "adapt_g.cache4win", "msg": "caching W1...", "run_id": "cache4win-2026-11-30-143806-8d28b8"}
-{"ts": "2026-12-01T04:44:18.420648+00:00", "level": "INFO", "logger": "adapt_g.cache4win", "msg": "caching W2...", "run_id": "cache4win-2026-11-30-143806-8d28b8"}
-{"ts": "2026-12-01T07:35:39.088981+00:00", "level": "INFO", "logger": "adapt_g.cache4win", "msg": "caching W3...", "run_id": "cache4win-2026-11-30-143806-8d28b8"}
+python -c "
+import json
+for w in ['W0', 'W1', 'W2', 'W3']:
+    m = json.load(open(f'cache/ieee_cis_4win/{w}/meta.json'))
+    frac_iso = m['n_isolated'] / m['n_rows']
+    frac_connected = 1 - frac_iso
+    print(f'{w}: n={m[\"n_rows\"]}, isolated={m[\"n_isolated\"]} ({frac_iso*100:.2f}%), '
+          f'connected={m[\"n_snapshots_with_nodes\"]} ({frac_connected*100:.2f}%), '
+          f'edges_source={m[\"n_edges_source_rows\"]} rows')
+"
 
-=== Four-window cache complete ===
-W0: n=354324, fraud=11988, rate=0.0338, isolated=638
-W1: n=59054, fraud=2550, rate=0.0432, isolated=804
-W2: n=88581, fraud=3042, rate=0.0343, isolated=1054
-W3: n=88581, fraud=3083, rate=0.0348, isolated=1040
-Cache written to cache/ieee_cis_4win
+
+python -c "
+import pickle
+for w in ['W0', 'W1', 'W2', 'W3']:
+    with open(f'cache/ieee_cis_4win/{w}/snapshots.pkl', 'rb') as f:
+        snaps = pickle.load(f)
+    # Sample 100 non-isolated snapshots and report mean node count.
+    sample = [s for s in snaps[:2000] if not s.is_isolated][:100]
+    import numpy as np
+    sizes = [len(s.nodes) for s in sample]
+    print(f'{w}: mean nodes = {np.mean(sizes):.1f}, '
+          f'median = {np.median(sizes):.0f}, max = {max(sizes)}')
+"
+
