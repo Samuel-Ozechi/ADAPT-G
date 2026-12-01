@@ -25,3 +25,33 @@ Negative: generator hurts.
 ## No leakage
 W1 used only for evaluation in Phase 3. Generator hyperparameters are
 fixed at Phase 2 defaults — no W1 tuning. W3 untouched.
+
+## Phase 3 Results (2026-12-01)
+
+Run: `generator-extrapolation-2026-12-01-163933-f93ee8`
+
+Diffusion trained on W0 fraud (11,988 examples, 100 epochs, MLP 512×6).
+Evaluated on W1 (2,550 frauds, near-future).
+
+### Downstream PR-AUC on W1
+- Real-only (W0): 0.5120
+- + SMOTE: 0.5254 (gap +0.0134, +2.61%)
+- + Copula: 0.5250 (gap +0.0131, +2.55%)
+- + Diffusion: 0.5286 (gap +0.0166, +3.24%)
+
+### Quality
+- Copula: validity 100%, memorization 0%, diversity 0.994
+- Diffusion: validity 100%, memorization 0%, diversity 0.464 (mode collapse persists)
+
+### Interpretation
+Diffusion provides the largest extrapolation gap (+0.0166), beating SMOTE
+by +0.0032 and copula by +0.0035. Ordering: diffusion > SMOTE ≈ copula >
+real-only. This validates the Option B premise for near-future detection:
+synthetic augmentation of past fraud improves detection of near-future fraud.
+
+Mode collapse (diversity 0.464) does not prevent utility — the generator
+produces a narrow but targeted distribution of samples that help.
+
+Absolute lift is small (+3.24% relative), and this is a GO-WITH-CAUTION
+result. Phase 4 will test whether the augmentation generalizes to
+far-future (W3) detection.
