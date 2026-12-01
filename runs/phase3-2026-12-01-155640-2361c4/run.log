@@ -1,4 +1,0 @@
-{"ts": "2026-12-01T15:57:10.623381+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "W0: 354324 rows (11988 fraud), W1: 59054 rows (2550 fraud)", "run_id": "phase3-2026-12-01-155640-2361c4", "ticket": "AG-012-B-phase3"}
-{"ts": "2026-12-01T15:57:10.777707+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "generator feature dim: 46", "run_id": "phase3-2026-12-01-155640-2361c4"}
-{"ts": "2026-12-01T15:57:10.777868+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "training copula on W0 fraud...", "run_id": "phase3-2026-12-01-155640-2361c4"}
-{"ts": "2026-12-01T15:57:10.817531+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "training diffusion on W0 fraud (100 epochs)...", "run_id": "phase3-2026-12-01-155640-2361c4"}

@@ -1,15 +1,10 @@
-"""Train a diffusion generator on W0 fraud, validate whether its samples
-improve detection on W1 (near-future). First real test of the temporal-
-extrapolation hypothesis.
+"""Far-future extrapolation test.
 
-Trains:
-  - Copula generator on W0 fraud.
-  - Diffusion generator on W0 fraud.
-
-Generates N synthetic samples. Trains four LightGBM detectors (real-only,
-SMOTE, copula, diffusion) on W0 mixes. Evaluates on W1.
-
-W2 (detector-val) and W3 (test) are untouched by this script.
+Trains copula and diffusion generators on W0 fraud, then trains four
+LightGBM detectors (real-only, SMOTE, copula, diffusion) on W0 mixes and
+evaluates them on W1 (near-future), W2 (detector-validation threshold
+selection), and W3 (far-future test). Measures how much augmentation lift
+survives from W1 to W3 (temporal decay).
 
 Usage:
   python scripts/extrapolate_near_future.py \
@@ -51,6 +46,8 @@ def _smote_augment(train_df, n_synthetic, num_cols, seed):
     if len(fraud) < 2:
         return train_df
     rng = np.random.default_rng(seed)
+    # Guard against schema drift: keep only columns present in the frame.
+    num_cols = [c for c in num_cols if c in fraud.columns]
     X = fraud[num_cols].fillna(fraud[num_cols].median()).to_numpy(np.float64)
     nn = NearestNeighbors(n_neighbors=min(6, len(fraud))).fit(X)
     _, idx = nn.kneighbors(X)
@@ -78,9 +75,8 @@ def _align_generated(gen_df, base_df, real_fraud, seed, id_col, time_col):
         if out[c].isna().any():
             fill = real_fraud[c].dropna()
             if len(fill) > 0:
-                out[c] = out[c].fillna(
-                    fill.sample(len(out), replace=True, random_state=seed).values
-                )
+                samples = fill.sample(len(out), replace=True, random_state=seed).values
+                out[c] = out[c].fillna(pd.Series(samples, index=out.index))
             else:
                 out[c] = 0.0
     return out
@@ -95,7 +91,10 @@ def _train_lgbm_and_predict(
 
     X_tr = train_df[feature_cols].copy()
     y_tr = train_df[target_col].values
-    cat_cols = [c for c in feature_cols if X_tr[c].dtype == object]
+    cat_cols = [
+        c for c in feature_cols
+        if X_tr[c].dtype == object or X_tr[c].dtype == "string"
+    ]
     for c in cat_cols:
         X_tr[c] = X_tr[c].astype("category")
 
@@ -109,7 +108,9 @@ def _train_lgbm_and_predict(
     for name, df in predict_dfs.items():
         X = df[feature_cols].copy()
         for c in cat_cols:
-            X[c] = X[c].astype("category")
+            X[c] = pd.Categorical(
+                X[c], categories=X_tr[c].cat.categories
+            )
         out[name] = {
             "y_true": df[target_col].values,
             "y_score": model.predict_proba(X)[:, 1],
@@ -134,32 +135,43 @@ def _eval_at_threshold(y_true, y_score, threshold):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/base.yaml")
+    ap.add_argument(
+        "--config", action="append", default=None,
+        help="YAML config to load; repeat to deep-merge configs in order",
+    )
     ap.add_argument("--extra-config", action="append", default=[])
     ap.add_argument("--cache-dir", default="cache/ieee_cis_4win")
     ap.add_argument("--n-synthetic", type=int, default=10000)
     ap.add_argument("--diffusion-epochs", type=int, default=100)
     ap.add_argument("--diffusion-batch-size", type=int, default=256)
-    ap.add_argument("--phase3-run", required=True,
-                    help="Phase 3 run ID for W1 gap reuse/consistency check")
+    ap.add_argument("--near-future-run", default=None,
+                    help="Optional near-future run dir; if given, its W1 gaps "
+                         "are compared against this run's for consistency")
     args = ap.parse_args()
 
-    cfg = load_config(args.config, *args.extra_config)
+    config_paths = args.config or ["configs/base.yaml"]
+    config_paths.extend(args.extra_config)
+    cfg = load_config(*config_paths)
     seed = int(cfg["project"]["seed"])
     set_seed(seed)
-    run_id = new_run_id("phase4")
+    run_id = new_run_id("generator-extrapolation-far")
     run_dir = Path(cfg["paths"]["runs"]) / run_id
     logger = get_logger("adapt_g.ag012b", run_dir / "run.log",
                         cfg["logging"]["level"], cfg["logging"]["json"])
 
-    # ---- Load Phase 3 gaps for comparison ----
-    phase3_report_path = Path(args.phase3_run) / "phase3_report.json"
-    if not phase3_report_path.exists():
-        raise SystemExit(f"Phase 3 report not found: {phase3_report_path}")
-    phase3 = json.loads(phase3_report_path.read_text())
-    phase3_gaps = phase3["extrapolation_gaps"]
-    logger.info(f"loaded Phase 3 gaps: {list(phase3_gaps.keys())}",
-                extra={"run_id": run_id, "ticket": "AG-012-B-phase4"})
+    # ---- Optionally load near-future gaps for comparison ----
+    near_future_gaps = None
+    if args.near_future_run:
+        near_future_report_path = Path(args.near_future_run) / "near_future_report.json"
+        if not near_future_report_path.exists():
+            raise SystemExit(f"Near-future report not found: {near_future_report_path}")
+        near_future = json.loads(near_future_report_path.read_text())
+        near_future_gaps = near_future["extrapolation_gaps"]
+        logger.info(f"loaded near-future gaps: {list(near_future_gaps.keys())}",
+                    extra={"run_id": run_id, "ticket": "AG-012-B-far-future"})
+    else:
+        logger.info("no --near-future-run given; skipping consistency check",
+                    extra={"run_id": run_id, "ticket": "AG-012-B-far-future"})
 
     # ---- Data ----
     dcfg = cfg["data"]
@@ -177,7 +189,7 @@ def main() -> None:
         extra={"run_id": run_id},
     )
 
-    # ---- Train generators (same as Phase 3) ----
+    # ---- Train generators (same as near-future run) ----
     prep = GeneratorPreprocessor().fit(real_fraud_W0)
     X_W0_fraud = prep.transform(real_fraud_W0)
 
@@ -291,7 +303,7 @@ def main() -> None:
         for method in ["smote", "copula", "diffusion"]
     }
 
-    # ---- Quality (Phase 3 consistency) ----
+    # ---- Quality (near-future consistency) ----
     def _quality(gen_df, gen_arr):
         validity = check_validity(gen_df)
         mem = check_memorization(gen_arr, X_W0_fraud, k=1, eps_quantile=0.01)
@@ -308,7 +320,7 @@ def main() -> None:
 
     # ---- Report ----
     report = {
-        "phase3_run": args.phase3_run,
+        "near_future_run": args.near_future_run,
         "windows": {
             "W0_rows": int(len(W0)), "W0_fraud": int(len(real_fraud_W0)),
             "W1_rows": int(len(W1)), "W1_fraud": int(int(W1["isFraud"].sum())),
@@ -323,12 +335,15 @@ def main() -> None:
         "gaps_W1": {k: float(v) for k, v in gaps_w1.items()},
         "gaps_W3": {k: float(v) for k, v in gaps_w3.items()},
         "decay": decay,
-        "phase3_consistency": {
-            "phase3_gaps_W1": phase3_gaps,
-            "phase4_recomputed_gaps_W1": gaps_w1,
-            "consistent": all(
-                abs(phase3_gaps[m]["gap"] - gaps_w1[m]) < 1e-3
-                for m in ["smote", "copula", "diffusion"]
+        "near_future_consistency": {
+            "near_future_gaps_W1": near_future_gaps,
+            "far_future_recomputed_gaps_W1": gaps_w1,
+            "consistent": (
+                all(
+                    abs(near_future_gaps[m]["gap"] - gaps_w1[m]) < 1e-3
+                    for m in ["smote", "copula", "diffusion"]
+                )
+                if near_future_gaps is not None else None
             ),
         },
         "quality": {
@@ -336,18 +351,18 @@ def main() -> None:
             "diffusion": _quality(gen_diffusion_df, X_diffusion),
         },
     }
-    (run_dir / "phase4_report.json").write_text(json.dumps(report, indent=2))
+    (run_dir / "far_future_report.json").write_text(json.dumps(report, indent=2))
 
     write_manifest(
         run_dir=run_dir, cfg=cfg, dataset_version="ieee_cis",
         split_boundaries=None,
-        extra={"ticket": "AG-012-B", "phase": "phase4_far_future",
-               "phase3_run": args.phase3_run},
+        extra={"ticket": "AG-012-B", "phase": "far_future",
+               "near_future_run": args.near_future_run},
     )
 
     # ---- Console summary ----
     print()
-    print("=== Phase 4: Far-future test (W0-trained, W2-val, W3-test) ===")
+    print("=== Far-future test (W0-trained, W2-val, W3-test) ===")
     print()
     print(f"{'Method':<12} {'W1 PR-AUC':>12} {'W3 PR-AUC':>12} "
           f"{'W1 gap':>10} {'W3 gap':>10}")
@@ -369,8 +384,10 @@ def main() -> None:
         print(f"{method}: precision={op['precision']:.4f}, "
               f"recall={op['recall']:.4f}, f1={op['f1']:.4f}")
     print()
-    print(f"Phase 3 consistency: {report['phase3_consistency']['consistent']}")
-    print()
+    consistency = report["near_future_consistency"]["consistent"]
+    if consistency is not None:
+        print(f"Near-future consistency: {consistency}")
+        print()
 
     # ---- Verdict ----
     diff_decay = decay["diffusion"]
@@ -394,7 +411,7 @@ def main() -> None:
                    f"(survival={survival:.0%}). Near-future only.")
     print(f"VERDICT: {verdict}")
     (run_dir / "verdict.txt").write_text(verdict)
-    logger.info(f"Phase 4 complete: {verdict}",
+    logger.info(f"Far-future run complete: {verdict}",
                 extra={"run_id": run_id, "ticket": "AG-012-B"})
 
 

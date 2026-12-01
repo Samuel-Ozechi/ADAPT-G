@@ -1,0 +1,1 @@
+REGRESSION: diffusion augmentation hurts W3 detection (survival=-61%). Near-future only.

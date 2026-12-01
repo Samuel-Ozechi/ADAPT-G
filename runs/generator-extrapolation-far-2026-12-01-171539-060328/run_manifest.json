@@ -1,8 +1,8 @@
 {
-  "run_id": "generator-extrapolation-2026-12-01-163933-f93ee8",
-  "tag": "generator-extrapolation",
-  "created_utc": "2026-12-01T16:41:33.161019+00:00",
-  "git_commit": "da824efc5d6b93c28f3f18f4ce1d3f8995b55d84",
+  "run_id": "generator-extrapolation-far-2026-12-01-171539-060328",
+  "tag": "unknown",
+  "created_utc": "2026-12-01T17:17:38.284439+00:00",
+  "git_commit": "4707fe2b503227b36f5b0b846cea2a4e25a7464e",
   "config_hash": "80e0bab28ef12b5b",
   "config": {
     "project": {
@@ -101,8 +101,8 @@
   "split_boundaries": null,
   "synthetic_fixture": false,
   "extra": {
-    "tag": "generator-extrapolation",
     "ticket": "AG-012-B",
-    "phase": "phase3_extrapolation"
+    "phase": "far_future",
+    "near_future_run": null
   }
 }

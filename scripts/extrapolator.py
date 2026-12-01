@@ -1,13 +1,18 @@
-"""Generator extrapolation validation.
+"""Train a diffusion generator on W0 fraud, validate whether its samples
+improve detection on W1 (near-future). First real test of the temporal-
+extrapolation hypothesis.
 
-Trains diffusion generator on W0 fraud. Generates samples. Evaluates
-whether generated samples improve downstream detection on W1 (near-future)
-compared to W0-real-only, SMOTE, and copula baselines.
+Trains:
+  - Copula generator on W0 fraud.
+  - Diffusion generator on W0 fraud.
 
-W3 is NOT touched in Phase 3 — it is reserved for Phase 4 final evaluation.
+Generates N synthetic samples. Trains four LightGBM detectors (real-only,
+SMOTE, copula, diffusion) on W0 mixes. Evaluates on W1.
+
+W2 (detector-val) and W3 (test) are untouched by this script.
 
 Usage:
-  python scripts/ag012b_phase3.py \
+  python scripts/extrapolator.py \
     --config configs/base.yaml \
     --config configs/data/ieee_cis.yaml \
     --cache-dir cache/ieee_cis_4win \
@@ -123,14 +128,14 @@ def main() -> None:
         df, time_col=dcfg["time_column"], id_col=dcfg["id_column"],
         target_col=dcfg["target_column"],
     )
-    # W2 is detector-validation only; not used in Phase 3.
-    # W3 is untouched until Phase 4.
+    # W2 is detector-validation only; not used in the near-future run.
+    # W3 is untouched until the far-future run.
     real_fraud_W0 = W0[W0[dcfg["target_column"]] == 1].copy()
     real_fraud_W1 = W1[W1[dcfg["target_column"]] == 1].copy()
     logger.info(
         f"W0: {len(W0)} rows ({len(real_fraud_W0)} fraud), "
         f"W1: {len(W1)} rows ({len(real_fraud_W1)} fraud)",
-        extra={"run_id": run_id, "ticket": "AG-012-B-phase3"},
+        extra={"run_id": run_id, "ticket": "AG-012-B-near-future"},
     )
 
     # ---- Fit generator preprocessor on W0 fraud ----
@@ -244,7 +249,7 @@ def main() -> None:
         },
         "extrapolation_gaps": gaps,
     }
-    (run_dir / "phase3_report.json").write_text(json.dumps(report, indent=2))
+    (run_dir / "near_future_report.json").write_text(json.dumps(report, indent=2))
 
     write_manifest(
         run_dir=run_dir, cfg=cfg, dataset_version="ieee_cis",
@@ -252,13 +257,13 @@ def main() -> None:
         extra={
             "tag": "generator-extrapolation",
             "ticket": "AG-012-B",
-            "phase": "phase3_extrapolation",
+            "phase": "near_future",
         },
     )
 
     # ---- Console summary ----
     print()
-    print("=== Phase 3: Generator extrapolation (W0-trained, W1-validated) ===")
+    print("=== Generator extrapolation (W0-trained, W1-validated) ===")
     print(f"Real-only on W1: PR-AUC {real_only['pr_auc']:.4f}, "
           f"ROC-AUC {real_only['roc_auc']:.4f}")
     for name, u in [("SMOTE", real_plus_smote),
@@ -280,18 +285,18 @@ def main() -> None:
     diff_gap = gaps["diffusion"]["gap"]
     if diff_gap > 0.02:
         verdict = ("GO: diffusion extrapolation improves W1 detection by "
-                   f"{diff_gap:+.4f} PR-AUC. Proceed to Phase 4.")
+                   f"{diff_gap:+.4f} PR-AUC. Proceed to the far-future run.")
     elif diff_gap > 0:
         verdict = ("GO-WITH-CAUTION: diffusion gives small positive lift "
-                   f"({diff_gap:+.4f}). Proceed to Phase 4 but temper claims.")
+                   f"({diff_gap:+.4f}). Proceed to the far-future run but temper claims.")
     else:
         verdict = ("NO-GO: diffusion does not improve W1 detection "
                    f"({diff_gap:+.4f}). Report negative finding; do not proceed "
-                   "to full Phase 4 diffusion integration.")
+                   "to full far-future diffusion integration.")
     print(f"VERDICT: {verdict}")
     (run_dir / "verdict.txt").write_text(verdict)
 
-    logger.info(f"Phase 3 complete: {verdict}",
+    logger.info(f"Near-future run complete: {verdict}",
                 extra={"run_id": run_id, "ticket": "AG-012-B"})
 
 

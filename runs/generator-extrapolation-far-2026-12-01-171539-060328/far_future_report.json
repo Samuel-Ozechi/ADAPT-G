@@ -1,0 +1,176 @@
+{
+  "near_future_run": null,
+  "windows": {
+    "W0_rows": 354324,
+    "W0_fraud": 11988,
+    "W1_rows": 59054,
+    "W1_fraud": 2550,
+    "W2_rows": 88581,
+    "W2_fraud": 3042,
+    "W3_rows": 88581,
+    "W3_fraud": 3083
+  },
+  "n_synthetic": 10000,
+  "threshold_W2": {
+    "value": 0.7960456719591438,
+    "rule": "max_f1",
+    "val_f1": 0.4550379198266522
+  },
+  "metrics_by_window": {
+    "real_only": {
+      "W1": {
+        "pr_auc": 0.5119850700660626,
+        "roc_auc": 0.8969037937276001
+      },
+      "W2": {
+        "pr_auc": 0.4176647108475131,
+        "roc_auc": 0.8579260234780388
+      },
+      "W3": {
+        "pr_auc": 0.4457107638217995,
+        "roc_auc": 0.853323963313465
+      }
+    },
+    "smote": {
+      "W1": {
+        "pr_auc": 0.5253726314801815,
+        "roc_auc": 0.8937505205253558
+      },
+      "W2": {
+        "pr_auc": 0.43477223480667126,
+        "roc_auc": 0.8652595335457943
+      },
+      "W3": {
+        "pr_auc": 0.43250913274553926,
+        "roc_auc": 0.8551828137218416
+      }
+    },
+    "copula": {
+      "W1": {
+        "pr_auc": 0.5250449728373542,
+        "roc_auc": 0.8978382512568953
+      },
+      "W2": {
+        "pr_auc": 0.4362763960177794,
+        "roc_auc": 0.87097969830003
+      },
+      "W3": {
+        "pr_auc": 0.42615121923752985,
+        "roc_auc": 0.8556209728085098
+      }
+    },
+    "diffusion": {
+      "W1": {
+        "pr_auc": 0.5285546401789408,
+        "roc_auc": 0.8988179459097811
+      },
+      "W2": {
+        "pr_auc": 0.44019712451177195,
+        "roc_auc": 0.8717026211765454
+      },
+      "W3": {
+        "pr_auc": 0.43567888670245175,
+        "roc_auc": 0.858657506765783
+      }
+    }
+  },
+  "operational_W3_at_W2_threshold": {
+    "real_only": {
+      "precision": 0.45707578806170357,
+      "recall": 0.44210184884852416,
+      "f1": 0.4494641384995878,
+      "tp": 1363,
+      "fp": 1619,
+      "fn": 1720,
+      "tn": 83879,
+      "threshold": 0.7960456719591438
+    },
+    "smote": {
+      "precision": 0.8618925831202046,
+      "recall": 0.21861822899772948,
+      "f1": 0.34877102199223803,
+      "tp": 674,
+      "fp": 108,
+      "fn": 2409,
+      "tn": 85390,
+      "threshold": 0.7960456719591438
+    },
+    "copula": {
+      "precision": 0.847167325428195,
+      "recall": 0.20856308790139474,
+      "f1": 0.33472149921915667,
+      "tp": 643,
+      "fp": 116,
+      "fn": 2440,
+      "tn": 85382,
+      "threshold": 0.7960456719591438
+    },
+    "diffusion": {
+      "precision": 0.8261964735516373,
+      "recall": 0.21277975997405124,
+      "f1": 0.3384059840082538,
+      "tp": 656,
+      "fp": 138,
+      "fn": 2427,
+      "tn": 85360,
+      "threshold": 0.7960456719591438
+    }
+  },
+  "gaps_W1": {
+    "smote": 0.013387561414118898,
+    "copula": 0.013059902771291543,
+    "diffusion": 0.016569570112878185
+  },
+  "gaps_W3": {
+    "smote": -0.013201631076260267,
+    "copula": -0.019559544584269672,
+    "diffusion": -0.010031877119347776
+  },
+  "decay": {
+    "smote": {
+      "gap_W1": 0.013387561414118898,
+      "gap_W3": -0.013201631076260267,
+      "decay_absolute": 0.026589192490379165,
+      "decay_relative": 1.9861117098097834,
+      "survival_ratio": -0.9861117098097834,
+      "interpretation": "far-future regression: augmentation hurts W3"
+    },
+    "copula": {
+      "gap_W1": 0.013059902771291543,
+      "gap_W3": -0.019559544584269672,
+      "decay_absolute": 0.032619447355561215,
+      "decay_relative": 2.4976791884902645,
+      "survival_ratio": -1.4976791884902643,
+      "interpretation": "far-future regression: augmentation hurts W3"
+    },
+    "diffusion": {
+      "gap_W1": 0.016569570112878185,
+      "gap_W3": -0.010031877119347776,
+      "decay_absolute": 0.02660144723222596,
+      "decay_relative": 1.6054397942135392,
+      "survival_ratio": -0.6054397942135391,
+      "interpretation": "far-future regression: augmentation hurts W3"
+    }
+  },
+  "near_future_consistency": {
+    "near_future_gaps_W1": null,
+    "far_future_recomputed_gaps_W1": {
+      "smote": 0.013387561414118898,
+      "copula": 0.013059902771291543,
+      "diffusion": 0.016569570112878185
+    },
+    "consistent": null
+  },
+  "quality": {
+    "copula": {
+      "validity": 1.0,
+      "memorization_rate": 0.0,
+      "diversity_ratio": 0.9941281360412225
+    },
+    "diffusion": {
+      "validity": 1.0,
+      "memorization_rate": 0.0,
+      "diversity_ratio": 0.4642731005983462
+    }
+  }
+}
