@@ -1,1 +1,22 @@
-python scripts/extrapolator.py --config configs/base.yaml --config configs/data/ieee_cis.yaml --cache-dir cache/ieee_cis_4win --n-synthetic 10000 --diffusion-epochs 100
+(.venv) samuel@optimusprime:~/ADAPT-G$ python scripts/extrapolator.py --config configs/base.yaml --config configs/data/ieee_cis.yaml --cache-dir cache/ieee_cis_4win --n-synthetic 10000 --diffusion-epochs 100
+{"ts": "2026-12-01T16:39:40.304474+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "W0: 354324 rows (11988 fraud), W1: 59054 rows (2550 fraud)", "run_id": "generator-extrapolation-2026-12-01-163933-f93ee8", "ticket": "AG-012-B-phase3"}
+{"ts": "2026-12-01T16:39:40.336957+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "generator feature dim: 46", "run_id": "generator-extrapolation-2026-12-01-163933-f93ee8"}
+{"ts": "2026-12-01T16:39:40.337044+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "training copula on W0 fraud...", "run_id": "generator-extrapolation-2026-12-01-163933-f93ee8"}
+{"ts": "2026-12-01T16:39:40.349634+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "training diffusion on W0 fraud (100 epochs)...", "run_id": "generator-extrapolation-2026-12-01-163933-f93ee8"}
+{"ts": "2026-12-01T16:40:05.545054+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "evaluating: W0 real only (weighted)", "run_id": "generator-extrapolation-2026-12-01-163933-f93ee8"}
+{"ts": "2026-12-01T16:40:10.670124+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "evaluating: W0 + SMOTE", "run_id": "generator-extrapolation-2026-12-01-163933-f93ee8"}
+{"ts": "2026-12-01T16:41:14.110623+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "evaluating: W0 + copula", "run_id": "generator-extrapolation-2026-12-01-163933-f93ee8"}
+{"ts": "2026-12-01T16:41:23.312914+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "evaluating: W0 + diffusion", "run_id": "generator-extrapolation-2026-12-01-163933-f93ee8"}
+
+=== Phase 3: Generator extrapolation (W0-trained, W1-validated) ===
+Real-only on W1: PR-AUC 0.5120, ROC-AUC 0.8969
++ SMOTE: PR-AUC 0.5254 (gap +0.0134, relative +2.61%)
++ Copula: PR-AUC 0.5250 (gap +0.0131, relative +2.55%)
++ Diffusion: PR-AUC 0.5286 (gap +0.0166, relative +3.24%)
+
+Quality:
+  Copula: validity=1.0000, memorization=0.0000, diversity_ratio=0.9941
+  Diffusion: validity=1.0000, memorization=0.0000, diversity_ratio=0.4643
+
+VERDICT: GO-WITH-CAUTION: diffusion gives small positive lift (+0.0166). Proceed to Phase 4 but temper claims.
+{"ts": "2026-12-01T16:41:33.163390+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "Phase 3 complete: GO-WITH-CAUTION: diffusion gives small positive lift (+0.0166). Proceed to Phase 4 but temper claims.", "run_id": "generator-extrapolation-2026-12-01-163933-f93ee8", "ticket": "AG-012-B"}

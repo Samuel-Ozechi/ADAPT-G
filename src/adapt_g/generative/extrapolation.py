@@ -28,11 +28,16 @@ def evaluate_downstream(
     X_ev = eval_df[feature_cols].copy()
     y_ev = eval_df[target_col].values
 
-    # Convert object columns to category for LightGBM.
-    cat_cols = [c for c in feature_cols if X_tr[c].dtype == object]
-    for c in cat_cols:
-        X_tr[c] = X_tr[c].astype("category")
-        X_ev[c] = X_ev[c].astype("category")
+    # Convert any non-numeric column (object, string, pandas category with
+    # string values, etc.) to a category dtype LightGBM accepts. Use a shared
+    # category set so train/eval agree on the encoding.
+    for c in feature_cols:
+        if X_tr[c].dtype == object or X_tr[c].dtype == "string":
+            cats = pd.Categorical(
+                pd.concat([X_tr[c], X_ev[c]], ignore_index=True)
+            ).categories
+            X_tr[c] = pd.Categorical(X_tr[c], categories=cats)
+            X_ev[c] = pd.Categorical(X_ev[c], categories=cats)
 
     model = lgb.LGBMClassifier(
         n_estimators=300, learning_rate=0.05, num_leaves=31,

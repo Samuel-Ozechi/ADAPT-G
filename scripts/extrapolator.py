@@ -48,6 +48,8 @@ def _smote_augment(
     if len(fraud) < 2:
         return train_df
     rng = np.random.default_rng(seed)
+    # Guard against schema drift: keep only columns present in the frame.
+    num_cols = [c for c in num_cols if c in fraud.columns]
     X = fraud[num_cols].fillna(fraud[num_cols].median()).to_numpy(np.float64)
     nn = NearestNeighbors(n_neighbors=min(6, len(fraud))).fit(X)
     _, idx = nn.kneighbors(X)
@@ -79,9 +81,8 @@ def _align_generated(
         if out[c].isna().any():
             fill = real_fraud[c].dropna()
             if len(fill) > 0:
-                out[c] = out[c].fillna(
-                    fill.sample(len(out), replace=True, random_state=seed).values
-                )
+                samples = fill.sample(len(out), replace=True, random_state=seed).values
+                out[c] = out[c].fillna(pd.Series(samples, index=out.index))
             else:
                 out[c] = 0.0
     return out
