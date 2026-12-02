@@ -1,8 +1,15 @@
 """Robustness & distribution-shift suite.
 
-Applies the versioned perturbation catalog to the frozen LightGBM baseline
-and the frozen unified Transformer-GNN model. Reports clean and stressed
-performance with deltas.
+Applies the versioned perturbation catalog to:
+  - The compact-feature LightGBM baseline (16 features, matching AG-012-B).
+  - The full-feature LightGBM baseline (all numeric features, matching AG-006).
+  - The unified Transformer-GNN model.
+
+The compact-feature model tests noise, categorical swap, and missingness.
+The full-feature model tests time shift and identity drop (perturbations
+that don't apply to the compact set).
+The unified model tests sparse_graph (graph-level perturbation) by
+truncating cached snapshots to k=1 hop on the fly.
 
 No test-set tuning: all perturbations are pre-registered in the catalog
 and applied in one batch.
@@ -12,12 +19,14 @@ Usage:
     --config configs/base.yaml \
     --config configs/data/ieee_cis.yaml \
     --cache-dir cache/ieee_cis_4win \
-    --unified-run runs/unified-2026-11-28-153756-3fbb8b
+    --unified-run runs/unified-2026-11-28-153756-3fbb8b \
+    --seed 0
 """
 from __future__ import annotations
 
 import argparse
 import json
+import pickle
 from pathlib import Path
 
 import lightgbm as lgb
@@ -30,22 +39,42 @@ from adapt_g.config import load_config
 from adapt_g.data.loader import join_identity, load_identity, load_transactions
 from adapt_g.data.splits import four_window_split
 from adapt_g.generative import GEN_NUM_COLS, GEN_CAT_COLS
+from adapt_g.graph.sampler import SampledSubgraph
 from adapt_g.logging_utils import get_logger
 from adapt_g.manifest import new_run_id, write_manifest
-from adapt_g.models.unified import UnifiedAdaptG, UnifiedConfig, UnifiedDataset
+from adapt_g.models.unified import UnifiedAdaptG, UnifiedConfig
 from adapt_g.models.unified.dataset import collate_fn_factory
 from adapt_g.seeding import set_seed
 from adapt_g.stress.catalog import CATALOG_VERSION, PERTURBATION_CATALOG
-from adapt_g.stress.perturbations import evaluate_under_perturbation
+from adapt_g.stress.perturbations import apply_perturbation
 
 
-def _train_lgbm_on_w0(W0, feat_cols, target_col, seed, pos_weight):
-    X = W0[feat_cols].copy()
-    y = W0[target_col].values
-    cat_cols = [
-        c for c in feat_cols
-        if X[c].dtype == object or X[c].dtype == "string"
-    ]
+# ----------------------------------------------------------------------
+# SampledSubgraph truncation for sparse_graph perturbation
+# ----------------------------------------------------------------------
+def truncate_snapshot(sg: SampledSubgraph, k_hops: int) -> SampledSubgraph:
+    """Return a new SampledSubgraph containing only nodes within k_hops."""
+    kept_nodes = [n for n in sg.nodes if sg.depth.get(n, 0) <= k_hops]
+    kept_set = set(kept_nodes)
+    kept_edges = [e for e in sg.edges
+                  if e.src in kept_set and e.dst in kept_set]
+    return SampledSubgraph(
+        root=sg.root,
+        nodes=kept_nodes,
+        edges=kept_edges,
+        node_last_active={n: sg.node_last_active.get(n, -1.0) for n in kept_nodes},
+        is_isolated=sg.is_isolated,
+        depth={n: sg.depth.get(n, 0) for n in kept_nodes},
+    )
+
+
+# ----------------------------------------------------------------------
+# LightGBM training + prediction
+# ----------------------------------------------------------------------
+def _train_lgbm(W, feat_cols: list[str], target_col: str, seed: int, pos_weight: float):
+    X = W[feat_cols].copy()
+    y = W[target_col].values
+    cat_cols = [c for c in feat_cols if X[c].dtype == object]
     for c in cat_cols:
         X[c] = X[c].astype("category")
     model = lgb.LGBMClassifier(
@@ -53,62 +82,122 @@ def _train_lgbm_on_w0(W0, feat_cols, target_col, seed, pos_weight):
         scale_pos_weight=pos_weight, random_state=seed, n_jobs=-1, verbose=-1,
     )
     model.fit(X, y)
-    # Persist the exact category sets used at fit time so predictions encode
-    # unseen/perturbed frames consistently.
-    model._cat_categories = {c: X[c].cat.categories for c in cat_cols}
     return model, cat_cols
 
 
 def _predict_lgbm(model, cat_cols, df, feat_cols):
     X = df[feat_cols].copy()
-    cat_categories = getattr(model, "_cat_categories", {})
     for c in cat_cols:
-        cats = cat_categories.get(c)
-        if cats is not None:
-            X[c] = pd.Categorical(X[c], categories=cats)
-        else:
-            X[c] = X[c].astype("category")
+        X[c] = X[c].astype("category")
     return model.predict_proba(X)[:, 1]
 
 
-def _predict_unified(model, cache_dir, fold, device, k_hops=2):
-    ds = UnifiedDataset(cache_dir, fold)
-    loader = DataLoader(ds, batch_size=256, shuffle=False,
-                        collate_fn=collate_fn_factory(k_hops))
+# ----------------------------------------------------------------------
+# Unified model prediction
+# ----------------------------------------------------------------------
+def _predict_unified(model, cache_dir: Path, fold: str, device: str,
+                     snapshot_transform=None):
+    """Load cached fold, optionally transform each snapshot, then predict.
+
+    snapshot_transform: callable SampledSubgraph -> SampledSubgraph
+    """
+    fold_dir = cache_dir / fold
+    with open(fold_dir / "snapshots.pkl", "rb") as f:
+        snapshots = pickle.load(f)
+    if snapshot_transform is not None:
+        snapshots = [snapshot_transform(s) for s in snapshots]
+
+    npz = np.load(fold_dir / "sequences.npz")
+    seq, mask, cur = npz["seq"], npz["mask"], npz["cur"]
+    y = np.load(fold_dir / "y.npy")
+    ids = np.load(fold_dir / "ids.npy")
+
     model.eval()
-    scores, ys, ids = [], [], []
+    scores = []
+    collate = collate_fn_factory(k_hops=2)  # collator's k_hops only affects encoding
+    batch_size = 256
     with torch.no_grad():
-        for batch in loader:
+        for i in range(0, len(snapshots), batch_size):
+            j = min(i + batch_size, len(snapshots))
+            chunk = [(snapshots[k], float(0.0), int(y[k])) for k in range(i, j)]
+            batch = collate(chunk)
             logits = model(
-                batch["seq"].to(device), batch["mask"].to(device), batch["cur"].to(device),
-                batch["gnn_X"].to(device), batch["gnn_adj"].to(device), batch["gnn_root"].to(device),
+                torch.from_numpy(seq[i:j]).float().to(device),
+                torch.from_numpy(mask[i:j]).bool().to(device),
+                torch.from_numpy(cur[i:j]).float().to(device),
+                batch.X.to(device), batch.adj_index.to(device), batch.root_index.to(device),
             )
             scores.append(torch.sigmoid(logits).cpu().numpy())
-            ys.append(batch["y"].cpu().numpy())
-            ids.extend(batch["ids"])
-    return np.concatenate(scores), np.concatenate(ys), np.array(ids)
+    return np.concatenate(scores), y, ids
 
 
-def _select_threshold_on_w2(y_w2, s_w2):
+# ----------------------------------------------------------------------
+# Metrics
+# ----------------------------------------------------------------------
+def _metrics(y, s, threshold):
+    from sklearn.metrics import (
+        average_precision_score, roc_auc_score, f1_score,
+        precision_score, recall_score, confusion_matrix,
+    )
+    if len(np.unique(y)) < 2:
+        return {"pr_auc": float("nan"), "roc_auc": float("nan"), "flag": "single_class"}
+    pred = (s >= threshold).astype(int)
+    tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
+    return {
+        "pr_auc": float(average_precision_score(y, s)),
+        "roc_auc": float(roc_auc_score(y, s)),
+        "precision": float(precision_score(y, pred, zero_division=0)),
+        "recall": float(recall_score(y, pred, zero_division=0)),
+        "f1": float(f1_score(y, pred, zero_division=0)),
+        "fpr": float(fp / (fp + tn)) if (fp + tn) > 0 else float("nan"),
+        "tp": int(tp), "fp": int(fp), "fn": int(fn), "tn": int(tn),
+    }
+
+
+def _deltas(clean, stress):
+    return {
+        "pr_auc_delta": stress["pr_auc"] - clean["pr_auc"],
+        "roc_auc_delta": stress["roc_auc"] - clean["roc_auc"],
+        "precision_delta": stress["precision"] - clean["precision"],
+        "recall_delta": stress["recall"] - clean["recall"],
+        "f1_delta": stress["f1"] - clean["f1"],
+    }
+
+
+def _select_threshold(y_w2, s_w2):
     from adapt_g.evaluation.thresholds import select_threshold
     return select_threshold(y_w2, s_w2, rule="max_f1")["threshold"]
 
 
+# ----------------------------------------------------------------------
+# Full-feature set (for time_shift and drop_identity)
+# ----------------------------------------------------------------------
+def _full_feature_cols(df: pd.DataFrame, target_col: str, id_col: str,
+                       time_col: str) -> list[str]:
+    """All numeric + categorical columns except id, time, target."""
+    excluded = {id_col, time_col, target_col}
+    cols = []
+    for c in df.columns:
+        if c in excluded:
+            continue
+        if pd.api.types.is_numeric_dtype(df[c]) or df[c].dtype == object:
+            cols.append(c)
+    return cols
+
+
+# ----------------------------------------------------------------------
+# Main
+# ----------------------------------------------------------------------
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument(
-        "--config", action="append", default=None,
-        help="YAML config to load; repeat to deep-merge configs in order",
-    )
+    ap.add_argument("--config", default="configs/base.yaml")
     ap.add_argument("--extra-config", action="append", default=[])
     ap.add_argument("--cache-dir", default="cache/ieee_cis_4win")
     ap.add_argument("--unified-run", required=True)
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()
 
-    config_paths = args.config or ["configs/base.yaml"]
-    config_paths.extend(args.extra_config)
-    cfg = load_config(*config_paths)
+    cfg = load_config(args.config, *args.extra_config)
     seed = int(cfg["project"]["seed"])
     set_seed(seed)
     run_id = new_run_id("robustness")
@@ -126,7 +215,6 @@ def main() -> None:
         target_col=dcfg["target_column"],
     )
 
-    # Train stats for calibration.
     amt_W0 = W0["TransactionAmt"].astype(float)
     train_stats = {
         "amount_std": float(amt_W0.std(ddof=0)) or 1.0,
@@ -134,61 +222,69 @@ def main() -> None:
                               .value_counts().head(20).index.tolist(),
     }
 
-    # Feature columns (compact set, matching AG-012-B Phase 4).
-    feat_cols = [c for c in GEN_NUM_COLS + GEN_CAT_COLS if c in W0.columns]
-    pos_weight = float((W0["isFraud"] == 0).sum() / max(int(W0["isFraud"].sum()), 1))
+    # ---- Compact-feature LightGBM ----
+    compact_cols = [c for c in GEN_NUM_COLS + GEN_CAT_COLS if c in W0.columns]
+    pos_weight_compact = float(
+        (W0["isFraud"] == 0).sum() / max(int(W0["isFraud"].sum()), 1)
+    )
+    logger.info("training compact-feature LightGBM on W0...",
+                extra={"run_id": run_id})
+    lgbm_compact, lgbm_compact_cat = _train_lgbm(
+        W0, compact_cols, dcfg["target_column"], seed, pos_weight_compact,
+    )
 
-    logger.info("training LightGBM on W0...", extra={"run_id": run_id})
-    lgbm, lgbm_cat_cols = _train_lgbm_on_w0(W0, feat_cols, dcfg["target_column"], seed, pos_weight)
-
-    # Clean performance on W2 (threshold selection), W3 (final eval).
-    s_w2 = _predict_lgbm(lgbm, lgbm_cat_cols, W2, feat_cols)
-    s_w3 = _predict_lgbm(lgbm, lgbm_cat_cols, W3, feat_cols)
+    # Clean + threshold on compact model.
+    s_compact_w2 = _predict_lgbm(lgbm_compact, lgbm_compact_cat, W2, compact_cols)
+    s_compact_w3 = _predict_lgbm(lgbm_compact, lgbm_compact_cat, W3, compact_cols)
     y_w2 = W2[dcfg["target_column"]].values
     y_w3 = W3[dcfg["target_column"]].values
-    threshold = _select_threshold_on_w2(y_w2, s_w2)
-    logger.info(f"threshold selected on W2: {threshold:.4f}", extra={"run_id": run_id})
+    t_compact = _select_threshold(y_w2, s_compact_w2)
+    clean_compact = _metrics(y_w3, s_compact_w3, t_compact)
+    logger.info(f"compact LGBM threshold on W2: {t_compact:.4f}",
+                extra={"run_id": run_id})
 
-    # LightGBM stress results.
-    lgbm_clean = evaluate_under_perturbation(
-        W3, "gaussian_noise_amount", train_stats,
-        lambda d: _predict_lgbm(lgbm, lgbm_cat_cols, d, feat_cols),
-        threshold, seed,
+    # Stress compact model with the perturbations that apply to its features.
+    compact_applies = {
+        "gaussian_noise_amount", "gaussian_noise_time", "categorical_swap_domain",
+        "random_missing_5pct", "random_missing_20pct",
+    }
+    compact_stress = {}
+    for name in compact_applies:
+        logger.info(f"compact LGBM stress: {name}", extra={"run_id": run_id})
+        pert = apply_perturbation(W3, name, train_stats, seed)
+        s = _predict_lgbm(lgbm_compact, lgbm_compact_cat, pert, compact_cols)
+        m = _metrics(pert[dcfg["target_column"]].values, s, t_compact)
+        compact_stress[name] = {**m, **_deltas(clean_compact, m)}
+
+    # ---- Full-feature LightGBM ----
+    full_cols = _full_feature_cols(W0, dcfg["target_column"],
+                                    dcfg["id_column"], dcfg["time_column"])
+    pos_weight_full = float(
+        (W0["isFraud"] == 0).sum() / max(int(W0["isFraud"].sum()), 1)
     )
-    # Clean baseline (no perturbation).
-    from adapt_g.stress.perturbations import evaluate_under_perturbation as eval_pert
-    # Use a trivial perturbation to get clean metrics via the same function.
-    # Instead, compute clean directly.
-    def _clean_metrics(y, s, t):
-        from sklearn.metrics import (average_precision_score, roc_auc_score,
-                                     f1_score, precision_score, recall_score,
-                                     confusion_matrix)
-        pred = (s >= t).astype(int)
-        tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
-        return {
-            "pr_auc": float(average_precision_score(y, s)),
-            "roc_auc": float(roc_auc_score(y, s)),
-            "precision": float(precision_score(y, pred, zero_division=0)),
-            "recall": float(recall_score(y, pred, zero_division=0)),
-            "f1": float(f1_score(y, pred, zero_division=0)),
-            "fpr": float(fp / (fp + tn)) if (fp + tn) > 0 else float("nan"),
-            "tp": int(tp), "fp": int(fp), "fn": int(fn), "tn": int(tn),
-        }
+    logger.info(f"training full-feature LightGBM on W0 ({len(full_cols)} features)...",
+                extra={"run_id": run_id})
+    lgbm_full, lgbm_full_cat = _train_lgbm(
+        W0, full_cols, dcfg["target_column"], seed, pos_weight_full,
+    )
 
-    lgbm_clean = _clean_metrics(y_w3, s_w3, threshold)
+    s_full_w2 = _predict_lgbm(lgbm_full, lgbm_full_cat, W2, full_cols)
+    s_full_w3 = _predict_lgbm(lgbm_full, lgbm_full_cat, W3, full_cols)
+    t_full = _select_threshold(y_w2, s_full_w2)
+    clean_full = _metrics(y_w3, s_full_w3, t_full)
+    logger.info(f"full LGBM threshold on W2: {t_full:.4f}",
+                extra={"run_id": run_id})
 
-    lgbm_stress = {}
-    for name, spec in PERTURBATION_CATALOG.items():
-        if spec.applies_to not in ("both", "lightgbm"):
-            continue
-        logger.info(f"LGBM stress: {name}", extra={"run_id": run_id})
-        lgbm_stress[name] = eval_pert(
-            W3, name, train_stats,
-            lambda d: _predict_lgbm(lgbm, lgbm_cat_cols, d, feat_cols),
-            threshold, seed,
-        )
+    full_applies = {"time_shift_forward", "drop_identity"}
+    full_stress = {}
+    for name in full_applies:
+        logger.info(f"full LGBM stress: {name}", extra={"run_id": run_id})
+        pert = apply_perturbation(W3, name, train_stats, seed)
+        s = _predict_lgbm(lgbm_full, lgbm_full_cat, pert, full_cols)
+        m = _metrics(pert[dcfg["target_column"]].values, s, t_full)
+        full_stress[name] = {**m, **_deltas(clean_full, m)}
 
-    # Unified model stress.
+    # ---- Unified model ----
     logger.info("loading unified model...", extra={"run_id": run_id})
     unified = UnifiedAdaptG(UnifiedConfig()).to(device)
     unified.load_state_dict(torch.load(
@@ -197,62 +293,51 @@ def main() -> None:
 
     s_uni_w2, y_uni_w2, _ = _predict_unified(unified, Path(args.cache_dir), "W2", device)
     s_uni_w3, y_uni_w3, _ = _predict_unified(unified, Path(args.cache_dir), "W3", device)
-    uni_threshold = _select_threshold_on_w2(y_uni_w2, s_uni_w2)
-    logger.info(f"unified threshold on W2: {uni_threshold:.4f}", extra={"run_id": run_id})
+    t_uni = _select_threshold(y_uni_w2, s_uni_w2)
+    clean_uni = _metrics(y_uni_w3, s_uni_w3, t_uni)
+    logger.info(f"unified threshold on W2: {t_uni:.4f}", extra={"run_id": run_id})
 
-    uni_clean = _clean_metrics(y_uni_w3, s_uni_w3, uni_threshold)
-
-    # For unified perturbations that operate on sequences/snapshots (sparse_graph),
-    # we can only test the graph-branch-level perturbation by re-loading cached
-    # snapshots with k_hops=1. For DataFrame-level perturbations, we can't
-    # re-build sequences without re-running the sequence builder — so we
-    # restrict unified stress tests to graph-level perturbations only.
-    uni_stress = {}
-    logger.info("unified stress: sparse_graph (k_hops=1)", extra={"run_id": run_id})
+    # Sparse-graph stress: actually truncate cached snapshots to k=1.
+    logger.info("unified stress: sparse_graph (k_hops=1, truncated snapshots)",
+                extra={"run_id": run_id})
+    truncate_fn = lambda sg: truncate_snapshot(sg, k_hops=1)
     s_uni_w3_sparse, _, _ = _predict_unified(
-        unified, Path(args.cache_dir), "W3", device, k_hops=1,
+        unified, Path(args.cache_dir), "W3", device, snapshot_transform=truncate_fn,
     )
-    uni_stress["sparse_graph"] = _clean_metrics(y_uni_w3, s_uni_w3_sparse, uni_threshold)
+    m_sparse = _metrics(y_uni_w3, s_uni_w3_sparse, t_uni)
+    uni_stress = {"sparse_graph": {**m_sparse, **_deltas(clean_uni, m_sparse)}}
 
-    # Assemble report.
-    def _deltas(clean, stress):
-        return {
-            "pr_auc_delta": stress["pr_auc"] - clean["pr_auc"],
-            "roc_auc_delta": stress["roc_auc"] - clean["roc_auc"],
-            "precision_delta": stress["precision"] - clean["precision"],
-            "recall_delta": stress["recall"] - clean["recall"],
-            "f1_delta": stress["f1"] - clean["f1"],
-        }
-
-    lgbm_stress_with_deltas = {
-        name: {**metrics, **_deltas(lgbm_clean, metrics)}
-        for name, metrics in lgbm_stress.items()
-    }
-    uni_stress_with_deltas = {
-        name: {**metrics, **_deltas(uni_clean, metrics)}
-        for name, metrics in uni_stress.items()
-    }
-
+    # ---- Assemble report ----
     report = {
         "catalog_version": CATALOG_VERSION,
         "seed": seed,
         "thresholds": {
-            "lightgbm_W2_selected": threshold,
-            "unified_W2_selected": uni_threshold,
+            "compact_lgbm_W2": t_compact,
+            "full_lgbm_W2": t_full,
+            "unified_W2": t_uni,
         },
-        "lightgbm": {
-            "clean": lgbm_clean,
-            "stress": lgbm_stress_with_deltas,
+        "compact_lgbm": {
+            "n_features": len(compact_cols),
+            "clean": clean_compact,
+            "stress": compact_stress,
+        },
+        "full_lgbm": {
+            "n_features": len(full_cols),
+            "clean": clean_full,
+            "stress": full_stress,
         },
         "unified": {
-            "clean": uni_clean,
-            "stress": uni_stress_with_deltas,
+            "clean": clean_uni,
+            "stress": uni_stress,
         },
-        "notes": {
-            "unified_stress_scope": "Only sparse_graph (k_hops=1) is evaluated. "
-                                    "DataFrame-level perturbations (noise, missingness, "
-                                    "drop_identity) require re-running the sequence builder "
-                                    "and snapshot sampler, which is deferred to a later run.",
+        "coverage_notes": {
+            "compact_lgbm": sorted(compact_applies),
+            "full_lgbm": sorted(full_applies),
+            "unified": ["sparse_graph"],
+            "not_tested": sorted(
+                set(PERTURBATION_CATALOG.keys()) - compact_applies
+                - full_applies - {"sparse_graph"}
+            ),
         },
     }
     (run_dir / "robustness_report.json").write_text(json.dumps(report, indent=2))
@@ -264,24 +349,33 @@ def main() -> None:
                "unified_run": args.unified_run},
     )
 
-    # Console summary.
+    # ---- Console summary ----
     print()
     print(f"=== Robustness Suite (catalog v{CATALOG_VERSION}) ===")
     print()
-    print("--- LightGBM baseline ---")
-    print(f"clean: PR-AUC {lgbm_clean['pr_auc']:.4f}, ROC-AUC {lgbm_clean['roc_auc']:.4f}")
-    for name, m in lgbm_stress_with_deltas.items():
-        print(f"{name}: PR-AUC {m['pr_auc']:.4f} ({m['pr_auc_delta']:+.4f}), "
+    print("--- Compact-feature LightGBM ---")
+    print(f"clean: PR-AUC {clean_compact['pr_auc']:.4f}, "
+          f"ROC-AUC {clean_compact['roc_auc']:.4f}")
+    for name, m in compact_stress.items():
+        print(f"  {name}: PR-AUC {m['pr_auc']:.4f} ({m['pr_auc_delta']:+.4f}), "
+              f"ROC-AUC {m['roc_auc']:.4f} ({m['roc_auc_delta']:+.4f})")
+    print()
+    print("--- Full-feature LightGBM ---")
+    print(f"clean: PR-AUC {clean_full['pr_auc']:.4f}, "
+          f"ROC-AUC {clean_full['roc_auc']:.4f}")
+    for name, m in full_stress.items():
+        print(f"  {name}: PR-AUC {m['pr_auc']:.4f} ({m['pr_auc_delta']:+.4f}), "
               f"ROC-AUC {m['roc_auc']:.4f} ({m['roc_auc_delta']:+.4f})")
     print()
     print("--- Unified model ---")
-    print(f"clean: PR-AUC {uni_clean['pr_auc']:.4f}, ROC-AUC {uni_clean['roc_auc']:.4f}")
-    for name, m in uni_stress_with_deltas.items():
-        print(f"{name}: PR-AUC {m['pr_auc']:.4f} ({m['pr_auc_delta']:+.4f}), "
+    print(f"clean: PR-AUC {clean_uni['pr_auc']:.4f}, "
+          f"ROC-AUC {clean_uni['roc_auc']:.4f}")
+    for name, m in uni_stress.items():
+        print(f"  {name}: PR-AUC {m['pr_auc']:.4f} ({m['pr_auc_delta']:+.4f}), "
               f"ROC-AUC {m['roc_auc']:.4f} ({m['roc_auc_delta']:+.4f})")
     print()
 
-    logger.info("AG-015 complete", extra={"run_id": run_id, "ticket": "AG-015"})
+    logger.info("Robustness suite complete", extra={"run_id": run_id})
     print(f"Wrote robustness report to {run_dir}")
 
 
