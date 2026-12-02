@@ -1,0 +1,179 @@
+{
+  "catalog_version": "1.0",
+  "seed": 42,
+  "thresholds": {
+    "lightgbm_W2_selected": 0.7960456719591438,
+    "unified_W2_selected": 0.10367891937494278
+  },
+  "lightgbm": {
+    "clean": {
+      "pr_auc": 0.4457107638217995,
+      "roc_auc": 0.853323963313465,
+      "precision": 0.45707578806170357,
+      "recall": 0.44210184884852416,
+      "f1": 0.4494641384995878,
+      "fpr": 0.01893611546468923,
+      "tp": 1363,
+      "fp": 1619,
+      "fn": 1720,
+      "tn": 83879
+    },
+    "stress": {
+      "gaussian_noise_amount": {
+        "pr_auc": 0.44413508255627815,
+        "roc_auc": 0.8501536687608582,
+        "precision": 0.4573643410852713,
+        "recall": 0.4401556925072981,
+        "f1": 0.44859504132231404,
+        "fpr": 0.018830849844440806,
+        "tp": 1357,
+        "fp": 1610,
+        "fn": 1726,
+        "tn": 83888,
+        "pr_auc_delta": -0.001575681265521378,
+        "roc_auc_delta": -0.003170294552606867,
+        "precision_delta": 0.00028855302356772805,
+        "recall_delta": -0.0019461563412260796,
+        "f1_delta": -0.0008690971772737366
+      },
+      "gaussian_noise_time": {
+        "pr_auc": 0.4457107638217995,
+        "roc_auc": 0.853323963313465,
+        "precision": 0.45707578806170357,
+        "recall": 0.44210184884852416,
+        "f1": 0.4494641384995878,
+        "fpr": 0.01893611546468923,
+        "tp": 1363,
+        "fp": 1619,
+        "fn": 1720,
+        "tn": 83879,
+        "pr_auc_delta": 0.0,
+        "roc_auc_delta": 0.0,
+        "precision_delta": 0.0,
+        "recall_delta": 0.0,
+        "f1_delta": 0.0
+      },
+      "categorical_swap_domain": {
+        "pr_auc": 0.4457107638217995,
+        "roc_auc": 0.853323963313465,
+        "precision": 0.45707578806170357,
+        "recall": 0.44210184884852416,
+        "f1": 0.4494641384995878,
+        "fpr": 0.01893611546468923,
+        "tp": 1363,
+        "fp": 1619,
+        "fn": 1720,
+        "tn": 83879,
+        "pr_auc_delta": 0.0,
+        "roc_auc_delta": 0.0,
+        "precision_delta": 0.0,
+        "recall_delta": 0.0,
+        "f1_delta": 0.0
+      },
+      "random_missing_5pct": {
+        "pr_auc": 0.40931641541434416,
+        "roc_auc": 0.8352835995875326,
+        "precision": 0.38835794960903564,
+        "recall": 0.43496594226402857,
+        "f1": 0.41034271725826194,
+        "fpr": 0.024702332218297506,
+        "tp": 1341,
+        "fp": 2112,
+        "fn": 1742,
+        "tn": 83386,
+        "pr_auc_delta": -0.03639434840745537,
+        "roc_auc_delta": -0.01804036372593243,
+        "precision_delta": -0.06871783845266793,
+        "recall_delta": -0.007135906584495588,
+        "f1_delta": -0.03912142124132584
+      },
+      "random_missing_20pct": {
+        "pr_auc": 0.3121481817229922,
+        "roc_auc": 0.7838880199605498,
+        "precision": 0.24580358865521898,
+        "recall": 0.41323386312033733,
+        "f1": 0.30825066537624,
+        "fpr": 0.045720367727900064,
+        "tp": 1274,
+        "fp": 3909,
+        "fn": 1809,
+        "tn": 81589,
+        "pr_auc_delta": -0.13356258209880734,
+        "roc_auc_delta": -0.06943594335291525,
+        "precision_delta": -0.2112721994064846,
+        "recall_delta": -0.02886798572818683,
+        "f1_delta": -0.14121347312334775
+      },
+      "time_shift_forward": {
+        "pr_auc": 0.4457107638217995,
+        "roc_auc": 0.853323963313465,
+        "precision": 0.45707578806170357,
+        "recall": 0.44210184884852416,
+        "f1": 0.4494641384995878,
+        "fpr": 0.01893611546468923,
+        "tp": 1363,
+        "fp": 1619,
+        "fn": 1720,
+        "tn": 83879,
+        "pr_auc_delta": 0.0,
+        "roc_auc_delta": 0.0,
+        "precision_delta": 0.0,
+        "recall_delta": 0.0,
+        "f1_delta": 0.0
+      },
+      "drop_identity": {
+        "pr_auc": 0.4457107638217995,
+        "roc_auc": 0.853323963313465,
+        "precision": 0.45707578806170357,
+        "recall": 0.44210184884852416,
+        "f1": 0.4494641384995878,
+        "fpr": 0.01893611546468923,
+        "tp": 1363,
+        "fp": 1619,
+        "fn": 1720,
+        "tn": 83879,
+        "pr_auc_delta": 0.0,
+        "roc_auc_delta": 0.0,
+        "precision_delta": 0.0,
+        "recall_delta": 0.0,
+        "f1_delta": 0.0
+      }
+    }
+  },
+  "unified": {
+    "clean": {
+      "pr_auc": 0.0928832792164648,
+      "roc_auc": 0.6672850473340954,
+      "precision": 0.1361674579197238,
+      "recall": 0.40934155043788517,
+      "f1": 0.20435592259736055,
+      "fpr": 0.09363961730098949,
+      "tp": 1262,
+      "fp": 8006,
+      "fn": 1821,
+      "tn": 77492
+    },
+    "stress": {
+      "sparse_graph": {
+        "pr_auc": 0.0928832792164648,
+        "roc_auc": 0.6672850473340954,
+        "precision": 0.1361674579197238,
+        "recall": 0.40934155043788517,
+        "f1": 0.20435592259736055,
+        "fpr": 0.09363961730098949,
+        "tp": 1262,
+        "fp": 8006,
+        "fn": 1821,
+        "tn": 77492,
+        "pr_auc_delta": 0.0,
+        "roc_auc_delta": 0.0,
+        "precision_delta": 0.0,
+        "recall_delta": 0.0,
+        "f1_delta": 0.0
+      }
+    }
+  },
+  "notes": {
+    "unified_stress_scope": "Only sparse_graph (k_hops=1) is evaluated. DataFrame-level perturbations (noise, missingness, drop_identity) require re-running the sequence builder and snapshot sampler, which is deferred to a later run."
+  }
+}

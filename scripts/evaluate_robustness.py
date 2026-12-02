@@ -42,7 +42,10 @@ from adapt_g.stress.perturbations import evaluate_under_perturbation
 def _train_lgbm_on_w0(W0, feat_cols, target_col, seed, pos_weight):
     X = W0[feat_cols].copy()
     y = W0[target_col].values
-    cat_cols = [c for c in feat_cols if X[c].dtype == object]
+    cat_cols = [
+        c for c in feat_cols
+        if X[c].dtype == object or X[c].dtype == "string"
+    ]
     for c in cat_cols:
         X[c] = X[c].astype("category")
     model = lgb.LGBMClassifier(
@@ -50,13 +53,21 @@ def _train_lgbm_on_w0(W0, feat_cols, target_col, seed, pos_weight):
         scale_pos_weight=pos_weight, random_state=seed, n_jobs=-1, verbose=-1,
     )
     model.fit(X, y)
+    # Persist the exact category sets used at fit time so predictions encode
+    # unseen/perturbed frames consistently.
+    model._cat_categories = {c: X[c].cat.categories for c in cat_cols}
     return model, cat_cols
 
 
 def _predict_lgbm(model, cat_cols, df, feat_cols):
     X = df[feat_cols].copy()
+    cat_categories = getattr(model, "_cat_categories", {})
     for c in cat_cols:
-        X[c] = X[c].astype("category")
+        cats = cat_categories.get(c)
+        if cats is not None:
+            X[c] = pd.Categorical(X[c], categories=cats)
+        else:
+            X[c] = X[c].astype("category")
     return model.predict_proba(X)[:, 1]
 
 
@@ -85,14 +96,19 @@ def _select_threshold_on_w2(y_w2, s_w2):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/base.yaml")
+    ap.add_argument(
+        "--config", action="append", default=None,
+        help="YAML config to load; repeat to deep-merge configs in order",
+    )
     ap.add_argument("--extra-config", action="append", default=[])
     ap.add_argument("--cache-dir", default="cache/ieee_cis_4win")
     ap.add_argument("--unified-run", required=True)
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()
 
-    cfg = load_config(args.config, *args.extra_config)
+    config_paths = args.config or ["configs/base.yaml"]
+    config_paths.extend(args.extra_config)
+    cfg = load_config(*config_paths)
     seed = int(cfg["project"]["seed"])
     set_seed(seed)
     run_id = new_run_id("robustness")

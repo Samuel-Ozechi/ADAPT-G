@@ -32,7 +32,12 @@ def apply_perturbation(
         out["TransactionAmt"] = (out["TransactionAmt"] + noise).clip(lower=0.01)
 
     elif name == "gaussian_noise_time":
-        noise = rng.normal(0.0, spec.params["jitter_seconds"], size=len(out))
+        bound = spec.params["jitter_seconds"]
+        # Treat jitter_seconds as the absolute bound (±), per the catalog's
+        # domain constraint ("bounded to ±5 minutes"), not as the std. A
+        # half-normal gives values in [-bound, bound] concentrated near 0.
+        noise = rng.normal(0.0, bound / 2.0, size=len(out))
+        noise = np.clip(noise, -bound, bound)
         out["TransactionDT"] = (out["TransactionDT"] + noise).clip(lower=0.0)
 
     elif name == "categorical_swap_domain":
