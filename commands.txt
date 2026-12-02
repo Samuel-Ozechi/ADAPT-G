@@ -1,32 +1,6 @@
-(.venv) samuel@optimusprime:~/ADAPT-G$ python scripts/evaluate_robustness.py   --config configs/base.yaml   --config configs/data/ieee_cis.yaml   --cache-dir cache/ieee_cis_4win   --unified-run runs/unified-2026-11-28-153756-3fbb8b   --seed 0
-{"ts": "2026-12-02T09:51:48.703181+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "training LightGBM on W0...", "run_id": "robustness-2026-12-02-095141-0251f2"}
-{"ts": "2026-12-02T09:51:51.103720+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "threshold selected on W2: 0.7960", "run_id": "robustness-2026-12-02-095141-0251f2"}
-{"ts": "2026-12-02T09:51:51.776928+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "LGBM stress: gaussian_noise_amount", "run_id": "robustness-2026-12-02-095141-0251f2"}
-{"ts": "2026-12-02T09:51:52.155206+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "LGBM stress: gaussian_noise_time", "run_id": "robustness-2026-12-02-095141-0251f2"}
-{"ts": "2026-12-02T09:51:52.549363+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "LGBM stress: categorical_swap_domain", "run_id": "robustness-2026-12-02-095141-0251f2"}
-{"ts": "2026-12-02T09:51:52.953733+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "LGBM stress: random_missing_5pct", "run_id": "robustness-2026-12-02-095141-0251f2"}
-{"ts": "2026-12-02T09:51:53.511420+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "LGBM stress: random_missing_20pct", "run_id": "robustness-2026-12-02-095141-0251f2"}
-{"ts": "2026-12-02T09:51:54.099711+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "LGBM stress: time_shift_forward", "run_id": "robustness-2026-12-02-095141-0251f2"}
-{"ts": "2026-12-02T09:51:54.491357+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "LGBM stress: drop_identity", "run_id": "robustness-2026-12-02-095141-0251f2"}
-{"ts": "2026-12-02T09:51:54.899295+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "loading unified model...", "run_id": "robustness-2026-12-02-095141-0251f2"}
-{"ts": "2026-12-02T09:53:26.975308+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "unified threshold on W2: 0.1037", "run_id": "robustness-2026-12-02-095141-0251f2"}
-{"ts": "2026-12-02T09:53:27.228787+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "unified stress: sparse_graph (k_hops=1)", "run_id": "robustness-2026-12-02-095141-0251f2"}
-
-=== Robustness Suite (catalog v1.0) ===
-
---- LightGBM baseline ---
-clean: PR-AUC 0.4457, ROC-AUC 0.8533
-gaussian_noise_amount: PR-AUC 0.4441 (-0.0016), ROC-AUC 0.8502 (-0.0032)
-gaussian_noise_time: PR-AUC 0.4457 (+0.0000), ROC-AUC 0.8533 (+0.0000)
-categorical_swap_domain: PR-AUC 0.4457 (+0.0000), ROC-AUC 0.8533 (+0.0000)
-random_missing_5pct: PR-AUC 0.4093 (-0.0364), ROC-AUC 0.8353 (-0.0180)
-random_missing_20pct: PR-AUC 0.3121 (-0.1336), ROC-AUC 0.7839 (-0.0694)
-time_shift_forward: PR-AUC 0.4457 (+0.0000), ROC-AUC 0.8533 (+0.0000)
-drop_identity: PR-AUC 0.4457 (+0.0000), ROC-AUC 0.8533 (+0.0000)
-
---- Unified model ---
-clean: PR-AUC 0.0929, ROC-AUC 0.6673
-sparse_graph: PR-AUC 0.0929 (+0.0000), ROC-AUC 0.6673 (+0.0000)
-
-{"ts": "2026-12-02T09:54:14.603551+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "AG-015 complete", "run_id": "robustness-2026-12-02-095141-0251f2", "ticket": "AG-015"}
-Wrote robustness report to runs/robustness-2026-12-02-095141-0251f2
+python scripts/evaluate_robustness.py \
+  --config configs/base.yaml \
+  --config configs/data/ieee_cis.yaml \
+  --cache-dir cache/ieee_cis_4win \
+  --unified-run runs/unified-2026-11-28-153756-3fbb8b \
+  --seed 0
