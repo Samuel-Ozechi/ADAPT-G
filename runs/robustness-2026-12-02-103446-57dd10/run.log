@@ -1,0 +1,15 @@
+{"ts": "2026-12-02T10:34:53.728904+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "training compact-feature LightGBM on W0...", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:34:56.300854+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "compact LGBM threshold on W2: 0.7960", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:34:56.300907+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "compact LGBM stress: random_missing_20pct", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:34:56.895523+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "compact LGBM stress: gaussian_noise_amount", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:34:57.290027+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "compact LGBM stress: categorical_swap_domain", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:34:57.674136+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "compact LGBM stress: gaussian_noise_time", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:34:58.061246+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "compact LGBM stress: random_missing_5pct", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:34:58.613164+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "training full-feature LightGBM on W0 (401 features)...", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:35:16.995772+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "full LGBM threshold on W2: 0.8261", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:35:16.995828+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "full LGBM stress: drop_identity", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:35:17.510331+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "full LGBM stress: time_shift_forward", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:35:17.968404+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "loading unified model...", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:36:49.877290+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "unified threshold on W2: 0.1442", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:36:49.877344+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "unified stress: sparse_graph (k_hops=1, truncated snapshots)", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:37:06.073869+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "Robustness suite complete", "run_id": "robustness-2026-12-02-103446-57dd10"}

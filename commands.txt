@@ -1,6 +1,37 @@
-python scripts/evaluate_robustness.py \
-  --config configs/base.yaml \
-  --config configs/data/ieee_cis.yaml \
-  --cache-dir cache/ieee_cis_4win \
-  --unified-run runs/unified-2026-11-28-153756-3fbb8b \
-  --seed 0
+(.venv) samuel@optimusprime:~/ADAPT-G$ python scripts/evaluate_robustness.py   --config configs/base.yaml   --config configs/data/ieee_cis.yaml   --cache-dir cache/ieee_cis_4win   --unified-run runs/unified-2026-11-28-153756-3fbb8b   --seed 0
+{"ts": "2026-12-02T10:34:53.728845+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "training compact-feature LightGBM on W0...", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:34:56.300812+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "compact LGBM threshold on W2: 0.7960", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:34:56.300897+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "compact LGBM stress: random_missing_20pct", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:34:56.895482+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "compact LGBM stress: gaussian_noise_amount", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:34:57.289986+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "compact LGBM stress: categorical_swap_domain", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:34:57.674094+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "compact LGBM stress: gaussian_noise_time", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:34:58.061201+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "compact LGBM stress: random_missing_5pct", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:34:58.613123+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "training full-feature LightGBM on W0 (401 features)...", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:35:16.995733+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "full LGBM threshold on W2: 0.8261", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:35:16.995817+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "full LGBM stress: drop_identity", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:35:17.510291+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "full LGBM stress: time_shift_forward", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:35:17.968361+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "loading unified model...", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:36:49.877248+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "unified threshold on W2: 0.1442", "run_id": "robustness-2026-12-02-103446-57dd10"}
+{"ts": "2026-12-02T10:36:49.877334+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "unified stress: sparse_graph (k_hops=1, truncated snapshots)", "run_id": "robustness-2026-12-02-103446-57dd10"}
+
+=== Robustness Suite (catalog v1.0) ===
+
+--- Compact-feature LightGBM ---
+clean: PR-AUC 0.4457, ROC-AUC 0.8533
+  random_missing_20pct: PR-AUC 0.3121 (-0.1336), ROC-AUC 0.7839 (-0.0694)
+  gaussian_noise_amount: PR-AUC 0.4441 (-0.0016), ROC-AUC 0.8502 (-0.0032)
+  categorical_swap_domain: PR-AUC 0.4457 (+0.0000), ROC-AUC 0.8533 (+0.0000)
+  gaussian_noise_time: PR-AUC 0.4457 (+0.0000), ROC-AUC 0.8533 (+0.0000)
+  random_missing_5pct: PR-AUC 0.4093 (-0.0364), ROC-AUC 0.8353 (-0.0180)
+
+--- Full-feature LightGBM ---
+clean: PR-AUC 0.4880, ROC-AUC 0.8761
+  drop_identity: PR-AUC 0.4794 (-0.0086), ROC-AUC 0.8775 (+0.0014)
+  time_shift_forward: PR-AUC 0.4880 (+0.0000), ROC-AUC 0.8761 (+0.0000)
+
+--- Unified model ---
+clean: PR-AUC 0.0976, ROC-AUC 0.6804
+  sparse_graph: PR-AUC 0.0950 (-0.0026), ROC-AUC 0.6769 (-0.0035)
+
+{"ts": "2026-12-02T10:37:06.073845+00:00", "level": "INFO", "logger": "adapt_g.robustness", "msg": "Robustness suite complete", "run_id": "robustness-2026-12-02-103446-57dd10"}
+Wrote robustness report to runs/robustness-2026-12-02-103446-57dd10
