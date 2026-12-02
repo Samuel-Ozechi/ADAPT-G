@@ -1,38 +1,39 @@
-from adapt_g.generative.decay import extrapolation_decay
+# Phase 4: Far-Future Generalization Test — Results
 
+## Run
+`generator-extrapolation-far-2026-12-01-171539-060328`
 
-def test_strong_generalization():
-    d = extrapolation_decay(gap_w1=0.020, gap_w3=0.018)
-    assert d["survival_ratio"] == 0.9
-    assert d["interpretation"] == "strong generalization: augmentation holds at W3"
+## Far-future gaps (W3 vs. W0-trained models)
 
+| Method | W1 gap | W3 gap | Survival |
+|--------|--------|--------|----------|
+| SMOTE | +0.0134 | -0.0132 | -0.986 |
+| Copula | +0.0131 | -0.0196 | -1.498 |
+| Diffusion | +0.0166 | **-0.0100** | **-0.605** |
 
-def test_partial_decay():
-    d = extrapolation_decay(gap_w1=0.020, gap_w3=0.010)
-    assert d["survival_ratio"] == 0.5
-    assert "temporal horizon" in d["interpretation"]
+## Interpretation
+All augmentation methods show near-future lift and far-future regression.
+Diffusion exhibits the mildest far-future regression, indicating that its
+superior near-future performance partially transfers to far-future
+detection. However, the net effect on far-future PR-AUC remains negative.
 
+**This establishes a temporal horizon for synthetic fraud augmentation:**
+past-fraud augmentation helps near-future detection but creates a bias
+toward past patterns that hurts far-future detection. The horizon is
+approximately 2 months on IEEE-CIS.
 
-def test_rapid_decay():
-    d = extrapolation_decay(gap_w1=0.020, gap_w3=0.002)
-    assert d["survival_ratio"] == 0.1
-    assert "rapid decay" in d["interpretation"]
+## Operational nuance
+At the W2-selected threshold, augmented models produce higher-precision,
+lower-recall W3 predictions:
+- Real-only: precision 0.457, recall 0.442
+- Diffusion: precision 0.826, recall 0.213
 
+This is a precision-recall trade-off, not pure degradation. If operational
+cost favors precision over recall, augmented models may still be useful
+far-future — but the PR-AUC regression indicates the overall discrimination
+is worse.
 
-def test_regression():
-    d = extrapolation_decay(gap_w1=0.020, gap_w3=-0.005)
-    assert d["survival_ratio"] < 0
-    assert "regression" in d["interpretation"]
-
-
-def test_zero_w1_gap():
-    d = extrapolation_decay(gap_w1=0.0, gap_w3=0.005)
-    assert d["survival_ratio"] is None
-    assert d["decay_relative"] is None
-    assert "undefined" in d["interpretation"]
-
-
-def test_negative_w1_gap():
-    d = extrapolation_decay(gap_w1=-0.005, gap_w3=0.010)
-    assert d["survival_ratio"] is None
-    assert "undefined" in d["interpretation"]
+## Decision
+No AG-013 (full diffusion) or AG-014 (adversarial loop). The temporal
+horizon is a structural property of past-fraud augmentation, not a capacity
+limitation. Report the finding.

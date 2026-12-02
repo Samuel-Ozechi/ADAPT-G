@@ -1,37 +1,8 @@
-(.venv) samuel@optimusprime:~/ADAPT-G$ python scripts/extrapolate_near_future.py \
+pytest -q tests/test_perturbations.py
+
+python scripts/evaluate_robustness.py \
   --config configs/base.yaml \
   --config configs/data/ieee_cis.yaml \
   --cache-dir cache/ieee_cis_4win \
-  --n-synthetic 10000 \
-  --diffusion-epochs 100
-{"ts": "2026-12-01T17:15:39.636421+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "no --near-future-run given; skipping consistency check", "run_id": "generator-extrapolation-far-2026-12-01-171539-060328", "ticket": "AG-012-B-far-future"}
-{"ts": "2026-12-01T17:15:46.581480+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "windows: W0=354324 (11988 fraud), W1=59054, W2=88581, W3=88581", "run_id": "generator-extrapolation-far-2026-12-01-171539-060328"}
-{"ts": "2026-12-01T17:15:46.608705+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "training copula...", "run_id": "generator-extrapolation-far-2026-12-01-171539-060328"}
-{"ts": "2026-12-01T17:15:46.615583+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "training diffusion (100 epochs)...", "run_id": "generator-extrapolation-far-2026-12-01-171539-060328"}
-{"ts": "2026-12-01T17:17:20.561250+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "training + predicting: real-only (weighted)", "run_id": "generator-extrapolation-far-2026-12-01-171539-060328"}
-{"ts": "2026-12-01T17:17:26.687656+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "training + predicting: real + SMOTE", "run_id": "generator-extrapolation-far-2026-12-01-171539-060328"}
-{"ts": "2026-12-01T17:17:28.994861+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "training + predicting: real + copula", "run_id": "generator-extrapolation-far-2026-12-01-171539-060328"}
-{"ts": "2026-12-01T17:17:30.792455+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "training + predicting: real + diffusion", "run_id": "generator-extrapolation-far-2026-12-01-171539-060328"}
-{"ts": "2026-12-01T17:17:38.025477+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "threshold selected on W2: 0.7960", "run_id": "generator-extrapolation-far-2026-12-01-171539-060328"}
-
-=== Far-future test (W0-trained, W2-val, W3-test) ===
-
-Method          W1 PR-AUC    W3 PR-AUC     W1 gap     W3 gap
-real_only          0.5120       0.4457    +0.0000    +0.0000
-smote              0.5254       0.4325    +0.0134    -0.0132
-copula             0.5250       0.4262    +0.0131    -0.0196
-diffusion          0.5286       0.4357    +0.0166    -0.0100
-
-=== Decay (W1 → W3) ===
-smote: survival_ratio=-0.986, interpretation='far-future regression: augmentation hurts W3'
-copula: survival_ratio=-1.498, interpretation='far-future regression: augmentation hurts W3'
-diffusion: survival_ratio=-0.605, interpretation='far-future regression: augmentation hurts W3'
-
-=== Operational on W3 at W2-selected threshold ===
-real_only: precision=0.4571, recall=0.4421, f1=0.4495
-smote: precision=0.8619, recall=0.2186, f1=0.3488
-copula: precision=0.8472, recall=0.2086, f1=0.3347
-diffusion: precision=0.8262, recall=0.2128, f1=0.3384
-
-VERDICT: REGRESSION: diffusion augmentation hurts W3 detection (survival=-61%). Near-future only.
-{"ts": "2026-12-01T17:17:38.286830+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "Far-future run complete: REGRESSION: diffusion augmentation hurts W3 detection (survival=-61%). Near-future only.", "run_id": "generator-extrapolation-far-2026-12-01-171539-060328", "ticket": "AG-012-B"}
+  --unified-run runs/unified-2026-11-28-153756-3fbb8b \
+  --seed 0
