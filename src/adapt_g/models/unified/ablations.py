@@ -17,6 +17,7 @@ from dataclasses import dataclass
 
 import torch
 import torch.nn as nn
+from torch.nn.attention import SDPBackend, sdpa_kernel
 
 from adapt_g.models.gnn.model import GNNConfig, GraphSAGE
 from adapt_g.models.temporal.transformer import TemporalConfig, TemporalTransformer
@@ -54,7 +55,16 @@ class NoGraphUnifiedAdaptG(nn.Module):
         x = self.temporal_encoder.step_proj(seq)
         x = self.temporal_encoder.pos(x)
         pad_mask = ~mask
-        enc = self.temporal_encoder.encoder(x, src_key_padding_mask=pad_mask)
+        x = x.masked_fill(pad_mask.unsqueeze(-1), 0.0)
+        # Transformer attention over a fully masked row produces NaNs. Make one
+        # placeholder position safe; the original mask still excludes these
+        # outputs from masked pooling below.
+        safe_pad_mask = pad_mask.clone()
+        empty_rows = ~mask.any(dim=1)
+        if empty_rows.any():
+            safe_pad_mask[empty_rows, 0] = False
+        with sdpa_kernel([SDPBackend.MATH]):
+            enc = self.temporal_encoder.encoder(x, src_key_padding_mask=safe_pad_mask)
         m = mask.unsqueeze(-1).float()
         denom = m.sum(dim=1).clamp(min=1.0)
         pooled = (enc * m).sum(dim=1) / denom
@@ -173,7 +183,16 @@ class AttentionFusionUnifiedAdaptG(nn.Module):
         x = self.temporal_encoder.step_proj(seq)
         x = self.temporal_encoder.pos(x)
         pad_mask = ~mask
-        enc = self.temporal_encoder.encoder(x, src_key_padding_mask=pad_mask)
+        x = x.masked_fill(pad_mask.unsqueeze(-1), 0.0)
+        # Transformer attention over a fully masked row produces NaNs. Make one
+        # placeholder position safe; the original mask still excludes these
+        # outputs from masked pooling below.
+        safe_pad_mask = pad_mask.clone()
+        empty_rows = ~mask.any(dim=1)
+        if empty_rows.any():
+            safe_pad_mask[empty_rows, 0] = False
+        with sdpa_kernel([SDPBackend.MATH]):
+            enc = self.temporal_encoder.encoder(x, src_key_padding_mask=safe_pad_mask)
         m = mask.unsqueeze(-1).float()
         denom = m.sum(dim=1).clamp(min=1.0)
         pooled = (enc * m).sum(dim=1) / denom

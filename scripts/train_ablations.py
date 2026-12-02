@@ -144,6 +144,11 @@ def _predict(model, loader, device):
 
 def _val_pr_auc(model, loader, device):
     s, y, _ = _predict(model, loader, device)
+    if not np.isfinite(s).all():
+        raise FloatingPointError(
+            "non-finite predictions during validation; "
+            f"{int((~np.isfinite(s)).sum())} of {len(s)} scores are NaN/inf"
+        )
     if len(np.unique(y)) < 2:
         return float("nan")
     return float(average_precision_score(y, s))
@@ -206,19 +211,17 @@ def _train_variant(
 
     # Predict test.
     s_te, y_te, ids_te = _predict(model, test_loader, device)
-    s_tr, y_tr, _ = _predict(model, train_loader, device)
-    s_va, y_va, _ = _predict(model, val_loader, device)
+    s_tr, y_tr, ids_tr = _predict(model, train_loader, device)
+    s_va, y_va, ids_va = _predict(model, val_loader, device)
 
     # Save predictions.
     preds_dir = run_dir / "preds" / name
     preds_dir.mkdir(parents=True, exist_ok=True)
     for split, ids, y, s in [
-        ("train", ids_te, y_va, s_tr),  # note: ids unused for non-test splits
-        ("val", None, y_va, s_va),
+        ("train", ids_tr, y_tr, s_tr),
+        ("val", ids_va, y_va, s_va),
         ("test", ids_te, y_te, s_te),
     ]:
-        if ids is None:
-            ids = np.arange(len(y))
         pd.DataFrame({"TransactionID": ids, "y_true": y, "y_score": s}).to_csv(
             preds_dir / f"{split}.csv", index=False,
         )
@@ -242,7 +245,10 @@ def _train_variant(
 # ----------------------------------------------------------------------
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/base.yaml")
+    ap.add_argument(
+        "--config", action="append", default=None,
+        help="YAML config to load; repeat to deep-merge configs in order",
+    )
     ap.add_argument("--extra-config", action="append", default=[])
     ap.add_argument("--cache-dir", default="cache/ieee_cis_4win")
     ap.add_argument("--unified-run", required=True,
@@ -260,7 +266,9 @@ def main() -> None:
     ap.add_argument("--n-synthetic", type=int, default=10000)
     args = ap.parse_args()
 
-    cfg = load_config(args.config, *args.extra_config)
+    config_paths = args.config or ["configs/base.yaml"]
+    config_paths.extend(args.extra_config)
+    cfg = load_config(*config_paths)
     seed = int(cfg["project"]["seed"])
     set_seed(seed)
     torch.manual_seed(seed)
@@ -289,9 +297,20 @@ def main() -> None:
     # ---- Datasets ----
     cache_dir = Path(args.cache_dir)
     collate = collate_fn_factory(2)
-    train_ds = UnifiedDataset(cache_dir, "train")
-    val_ds = UnifiedDataset(cache_dir, "val")
-    test_ds = UnifiedDataset(cache_dir, "test")
+
+    # Support both cache layouts: the 3-fold chronological cache
+    # (train/val/test) and the four-window cache (W0/W1/W2/W3), where the
+    # detector-validation and test windows are W2 and W3 respectively.
+    if (cache_dir / "train").exists():
+        train_fold, val_fold, test_fold = "train", "val", "test"
+    else:
+        train_fold, val_fold, test_fold = "W0", "W2", "W3"
+    logger.info(f"using cache folds: train={train_fold} val={val_fold} test={test_fold}",
+                extra={"run_id": run_id})
+
+    train_ds = UnifiedDataset(cache_dir, train_fold)
+    val_ds = UnifiedDataset(cache_dir, val_fold)
+    test_ds = UnifiedDataset(cache_dir, test_fold)
 
     results = [full_metrics]
 
