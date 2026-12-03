@@ -1,6 +1,13 @@
-mkdir -p runs/unified-attention-fusion-2026-12-02
-cp -r runs/ablations-2026-12-02-133035-ddbf72/preds/attention_fusion/* \
-      runs/unified-attention-fusion-2026-12-02/preds/
-cp -r runs/ablations-2026-12-02-133035-ddbf72/evaluation/attention_fusion/* \
-      runs/unified-attention-fusion-2026-12-02/evaluation/
-# Also copy the model checkpoint if you saved it — you may need to re-save it
+python scripts/analyze_errors.py \
+  --config configs/base.yaml \
+  --config configs/data/ieee_cis.yaml \
+  --cache-dir cache/ieee_cis_4win \
+  --ablation-run runs/ablations-2026-12-02-133035-ddbf72 \
+  --variant attention_fusion
+
+# Seed variance (3 seeds, ~15 min on GPU)
+python scripts/measure_seed_variance.py \
+  --config configs/base.yaml \
+  --config configs/data/ieee_cis.yaml \
+  --cache-dir cache/ieee_cis_4win \
+  --seeds 0,1,2
