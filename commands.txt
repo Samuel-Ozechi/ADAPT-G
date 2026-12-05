@@ -1,5 +1,23 @@
-python scripts/measure_seed_variance.py \
+(.venv) samuel@optimusprime:~/ADAPT-G$ python scripts/measure_seed_variance.py \
   --config configs/base.yaml \
   --config configs/data/ieee_cis.yaml \
   --cache-dir cache/ieee_cis_4win \
   --seeds 0,1,2
+{"ts": "2026-12-05T09:50:16.216970+00:00", "level": "INFO", "logger": "adapt_g.seed_variance", "msg": "training attention_fusion with seed=0", "run_id": "seed-variance-2026-12-05-095016-ddf83c", "seed": 0}
+ {"ts": "2026-12-05T10:35:04.198242+00:00", "level": "INFO", "logger": "adapt_g.seed_variance", "msg": "seed 0: PR-AUC 0.1199", "run_id": "seed-variance-2026-12-05-095016-ddf83c", "seed": 0}
+{"ts": "2026-12-05T10:35:04.198357+00:00", "level": "INFO", "logger": "adapt_g.seed_variance", "msg": "training attention_fusion with seed=1", "run_id": "seed-variance-2026-12-05-095016-ddf83c", "seed": 1}
+{"ts": "2026-12-05T11:06:59.788411+00:00", "level": "INFO", "logger": "adapt_g.seed_variance", "msg": "seed 1: PR-AUC 0.1186", "run_id": "seed-variance-2026-12-05-095016-ddf83c", "seed": 1}
+{"ts": "2026-12-05T11:06:59.788516+00:00", "level": "INFO", "logger": "adapt_g.seed_variance", "msg": "training attention_fusion with seed=2", "run_id": "seed-variance-2026-12-05-095016-ddf83c", "seed": 2}
+{"ts": "2026-12-05T11:38:59.295830+00:00", "level": "INFO", "logger": "adapt_g.seed_variance", "msg": "seed 2: PR-AUC 0.1213", "run_id": "seed-variance-2026-12-05-095016-ddf83c", "seed": 2}
+
+=== Seed Variance ===
+metric             mean        std        min        max
+recall           0.3678     0.1034     0.2488     0.4359
+roc_auc          0.7322     0.0033     0.7287     0.7352
+f1               0.2082     0.0131     0.1931     0.2162
+seed             1.0000     1.0000     0.0000     2.0000
+pr_auc           0.1199     0.0014     0.1186     0.1213
+precision        0.1488     0.0078     0.1437     0.1578
+best_val_pr_auc     0.1158     0.0034     0.1122     0.1188
+
+Wrote seed variance to runs/seed-variance-2026-12-05-095016-ddf83c

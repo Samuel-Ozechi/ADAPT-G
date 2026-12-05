@@ -1,0 +1,6 @@
+{"ts": "2026-12-05T09:50:16.217007+00:00", "level": "INFO", "logger": "adapt_g.seed_variance", "msg": "training attention_fusion with seed=0", "run_id": "seed-variance-2026-12-05-095016-ddf83c", "seed": 0}
+{"ts": "2026-12-05T10:35:04.198303+00:00", "level": "INFO", "logger": "adapt_g.seed_variance", "msg": "seed 0: PR-AUC 0.1199", "run_id": "seed-variance-2026-12-05-095016-ddf83c", "seed": 0}
+{"ts": "2026-12-05T10:35:04.198368+00:00", "level": "INFO", "logger": "adapt_g.seed_variance", "msg": "training attention_fusion with seed=1", "run_id": "seed-variance-2026-12-05-095016-ddf83c", "seed": 1}
+{"ts": "2026-12-05T11:06:59.788466+00:00", "level": "INFO", "logger": "adapt_g.seed_variance", "msg": "seed 1: PR-AUC 0.1186", "run_id": "seed-variance-2026-12-05-095016-ddf83c", "seed": 1}
+{"ts": "2026-12-05T11:06:59.788528+00:00", "level": "INFO", "logger": "adapt_g.seed_variance", "msg": "training attention_fusion with seed=2", "run_id": "seed-variance-2026-12-05-095016-ddf83c", "seed": 2}
+{"ts": "2026-12-05T11:38:59.295884+00:00", "level": "INFO", "logger": "adapt_g.seed_variance", "msg": "seed 2: PR-AUC 0.1213", "run_id": "seed-variance-2026-12-05-095016-ddf83c", "seed": 2}
