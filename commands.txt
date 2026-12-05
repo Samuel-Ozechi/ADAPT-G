@@ -1,4 +1,4 @@
-python -c "
+(.venv) samuel@optimusprime:~/ADAPT-G$ python -c "
 import pandas as pd
 preds = pd.read_csv('runs/ablations-2026-12-02-133035-ddbf72/preds/attention_fusion/test.csv')
 import numpy as np
@@ -25,10 +25,23 @@ w_fraud = w3[(w3['ProductCD'] == 'W') & (w3['isFraud'] == 1)]
 print(f'W frauds: {len(w_fraud)}')
 print(f'W fraud scores: min={w_fraud[\"y_score\"].min():.4f}, max={w_fraud[\"y_score\"].max():.4f}, mean={w_fraud[\"y_score\"].mean():.4f}')
 "
+ProductCD distribution in W3:
+ProductCD
+W    69468
+C     9388
+R     4190
+S     2973
+H     2562
+Name: count, dtype: int64
 
-python scripts/train_ablations.py \
-  --config configs/base.yaml \
-  --config configs/data/ieee_cis.yaml \
-  --cache-dir cache/ieee_cis \
-  --unified-run runs/unified-2026-11-28-153756-3fbb8b \
-  --variants attention_fusion
+Fraud distribution by ProductCD:
+            sum  count      mean
+ProductCD                       
+C          1270   9388  0.135279
+H           164   2562  0.064012
+R           212   4190  0.050597
+S           144   2973  0.048436
+W          1293  69468  0.018613
+
+W frauds: 1293
+W fraud scores: min=0.1048, max=0.1783, mean=0.1264
