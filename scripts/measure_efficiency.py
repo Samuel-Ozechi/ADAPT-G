@@ -45,6 +45,19 @@ from adapt_g.models.unified.dataset import collate_fn_factory
 from adapt_g.seeding import set_seed
 
 
+def _count_tree_nodes(node: dict) -> int:
+    """Recursively count internal + leaf nodes in a LightGBM tree structure."""
+    if "leaf_value" in node or ("split_feature" not in node):
+        return 1
+    return 1 + _count_tree_nodes(node["left_child"]) + _count_tree_nodes(node["right_child"])
+
+
+def _lgbm_n_params(model) -> int:
+    """Approximate parameter count: total split+leaf nodes across all trees."""
+    tree_info = model.booster_.dump_model()["tree_info"]
+    return sum(_count_tree_nodes(t["tree_structure"]) for t in tree_info)
+
+
 def _build_unified_model(variant: str, device: str) -> torch.nn.Module:
     if variant == "full":
         model = UnifiedAdaptG(UnifiedConfig())
@@ -55,7 +68,10 @@ def _build_unified_model(variant: str, device: str) -> torch.nn.Module:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/base.yaml")
+    ap.add_argument(
+        "--config", action="append", default=None,
+        help="YAML config to load; repeat to deep-merge configs in order",
+    )
     ap.add_argument("--extra-config", action="append", default=[])
     ap.add_argument("--cache-dir", default="cache/ieee_cis_4win")
     ap.add_argument("--unified-run", required=True,
@@ -65,7 +81,9 @@ def main() -> None:
     ap.add_argument("--batch-size", type=int, default=256)
     args = ap.parse_args()
 
-    cfg = load_config(args.config, *args.extra_config)
+    config_paths = args.config or ["configs/base.yaml"]
+    config_paths.extend(args.extra_config)
+    cfg = load_config(*config_paths)
     set_seed(int(cfg["project"]["seed"]))
     run_id = new_run_id("efficiency")
     run_dir = Path(cfg["paths"]["runs"]) / run_id
@@ -91,18 +109,23 @@ def main() -> None:
     # ---- Cache loaders ----
     cache_dir = Path(args.cache_dir)
     collate = collate_fn_factory(2)
-    test_ds = UnifiedDataset(cache_dir, "test")
+    # Support both cache layouts: 3-fold (train/val/test) and four-window
+    # (W0/W1/W2/W3), where W3 is the test window.
+    test_fold = "test" if (cache_dir / "test").exists() else "W3"
+    test_ds = UnifiedDataset(cache_dir, test_fold)
     test_loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False,
                              collate_fn=collate)
 
     results = {}
 
     # ---- Unified variants ----
+    ablation_run = Path(args.ablation_run)
+    unified_run = Path(args.unified_run)
     unified_variants = [
-        ("attention_fusion", args.ablation_run / "attention_fusion.pt"),
-        ("no_graph", args.ablation_run / "no_graph.pt"),
-        ("no_temporal", args.ablation_run / "no_temporal.pt"),
-        ("full", Path(args.unified_run) / "unified_model.pt"),
+        ("attention_fusion", ablation_run / "attention_fusion.pt"),
+        ("no_graph", ablation_run / "no_graph.pt"),
+        ("no_temporal", ablation_run / "no_temporal.pt"),
+        ("full", unified_run / "unified_model.pt"),
     ]
 
     for variant, ckpt_path in unified_variants:
@@ -137,7 +160,10 @@ def main() -> None:
 
     X = W0[compact_cols].copy()
     y = W0["isFraud"].values
-    lgbm_cat = [c for c in compact_cols if X[c].dtype == object]
+    lgbm_cat = [
+        c for c in compact_cols
+        if X[c].dtype == object or X[c].dtype == "string"
+    ]
     for c in lgbm_cat:
         X[c] = X[c].astype("category")
     lgbm_compact = lgb.LGBMClassifier(
@@ -147,8 +173,7 @@ def main() -> None:
     lgbm_compact.fit(X, y)
 
     results["lightgbm_compact"] = {
-        "params": sum(len(t.split()) for t in
-                     lgbm_compact.booster_.dump_model()["tree_info"]),
+        "params": _lgbm_n_params(lgbm_compact),
         "inference": lightgbm_inference_latency(
             lgbm_compact, lgbm_cat, W3, compact_cols,
         ),
@@ -159,9 +184,13 @@ def main() -> None:
     # Full LightGBM.
     full_cols = [c for c in W0.columns
                  if c not in (dcfg["id_column"], dcfg["target_column"])
-                 and (W0[c].dtype == object or np.issubdtype(W0[c].dtype, np.number))]
+                 and (W0[c].dtype == object or W0[c].dtype == "string"
+                      or np.issubdtype(W0[c].dtype, np.number))]
     Xf = W0[full_cols].copy()
-    lgbm_full_cat = [c for c in full_cols if Xf[c].dtype == object]
+    lgbm_full_cat = [
+        c for c in full_cols
+        if Xf[c].dtype == object or Xf[c].dtype == "string"
+    ]
     for c in lgbm_full_cat:
         Xf[c] = Xf[c].astype("category")
     lgbm_full = lgb.LGBMClassifier(
@@ -171,8 +200,7 @@ def main() -> None:
     lgbm_full.fit(Xf, y)
 
     results["lightgbm_full"] = {
-        "params": sum(len(t.split()) for t in
-                     lgbm_full.booster_.dump_model()["tree_info"]),
+        "params": _lgbm_n_params(lgbm_full),
         "inference": lightgbm_inference_latency(
             lgbm_full, lgbm_full_cat, W3, full_cols,
         ),

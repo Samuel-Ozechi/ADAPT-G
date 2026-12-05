@@ -1,0 +1,6 @@
+{"ts": "2026-12-05T12:31:37.663196+00:00", "level": "INFO", "logger": "adapt_g.efficiency", "msg": "hardware: device=cuda, gpu=NVIDIA GeForce RTX 5060 Ti, cpu=x86_64", "run_id": "efficiency-2026-12-05-123137-3510f1", "ticket": "AG-018"}
+{"ts": "2026-12-05T12:31:54.502390+00:00", "level": "INFO", "logger": "adapt_g.efficiency", "msg": "measuring attention_fusion...", "run_id": "efficiency-2026-12-05-123137-3510f1"}
+{"ts": "2026-12-05T12:35:32.336896+00:00", "level": "INFO", "logger": "adapt_g.efficiency", "msg": "measuring no_graph...", "run_id": "efficiency-2026-12-05-123137-3510f1"}
+{"ts": "2026-12-05T12:40:11.903164+00:00", "level": "INFO", "logger": "adapt_g.efficiency", "msg": "measuring no_temporal...", "run_id": "efficiency-2026-12-05-123137-3510f1"}
+{"ts": "2026-12-05T12:43:38.237486+00:00", "level": "INFO", "logger": "adapt_g.efficiency", "msg": "measuring full...", "run_id": "efficiency-2026-12-05-123137-3510f1"}
+{"ts": "2026-12-05T12:46:48.989579+00:00", "level": "INFO", "logger": "adapt_g.efficiency", "msg": "measuring LightGBM models...", "run_id": "efficiency-2026-12-05-123137-3510f1"}

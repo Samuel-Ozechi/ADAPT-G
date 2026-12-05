@@ -1,0 +1,117 @@
+{
+  "hardware": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+    "gpu_memory_gb": 15.47003173828125,
+    "cpu_model": "x86_64",
+    "cpu_count": 24,
+    "ram_gb": null,
+    "torch_version": "2.15.0+cu132",
+    "cuda_version": "13.2",
+    "cudnn_version": 92600
+  },
+  "protocol": {
+    "batch_size": 256,
+    "n_warmup": 3,
+    "n_measure": 5,
+    "dataset": "W3 test (88,581 rows)"
+  },
+  "models": {
+    "attention_fusion": {
+      "params": 28738,
+      "inference": {
+        "n_rows": 88581,
+        "mean_s": 43.24867341038771,
+        "std_s": 6.415134936595939,
+        "throughput_rows_per_s": 2048.1784298781317,
+        "per_row_ms": 0.4882387127080041,
+        "n_warmup": 3,
+        "n_measure": 5,
+        "device": "cuda"
+      },
+      "peak_memory_gb": 0.09183502197265625,
+      "model_size": null
+    },
+    "no_graph": {
+      "params": 21825,
+      "inference": {
+        "n_rows": 88581,
+        "mean_s": 55.80993196622003,
+        "std_s": 1.0781729221656475,
+        "throughput_rows_per_s": 1587.1906106894246,
+        "per_row_ms": 0.6300440496971137,
+        "n_warmup": 3,
+        "n_measure": 5,
+        "device": "cuda"
+      },
+      "peak_memory_gb": 0.04338407516479492,
+      "model_size": null
+    },
+    "no_temporal": {
+      "params": 8897,
+      "inference": {
+        "n_rows": 88581,
+        "mean_s": 41.16761838220991,
+        "std_s": 5.647749325037981,
+        "throughput_rows_per_s": 2151.715437545914,
+        "per_row_ms": 0.4647454689178256,
+        "n_warmup": 3,
+        "n_measure": 5,
+        "device": "cuda"
+      },
+      "peak_memory_gb": 0.09168863296508789,
+      "model_size": null
+    },
+    "full": {
+      "params": 28545,
+      "inference": {
+        "n_rows": 88581,
+        "mean_s": 38.079753422620705,
+        "std_s": 0.10288634073979755,
+        "throughput_rows_per_s": 2326.1967853862147,
+        "per_row_ms": 0.42988624448381374,
+        "n_warmup": 3,
+        "n_measure": 5,
+        "device": "cuda"
+      },
+      "peak_memory_gb": 0.09183359146118164,
+      "model_size": {
+        "path": "runs/unified-2026-11-28-153756-3fbb8b/unified_model.pt",
+        "size_bytes": 139884,
+        "size_mb": 0.13340377807617188
+      }
+    },
+    "lightgbm_compact": {
+      "params": 18300,
+      "inference": {
+        "n_rows": 88581,
+        "mean_s": 0.05580841202754527,
+        "std_s": 0.00494575471485009,
+        "throughput_rows_per_s": 1587233.837728248,
+        "per_row_ms": 0.0006300268909534242,
+        "n_repeats": 5
+      },
+      "peak_memory_gb": null,
+      "model_size": null
+    },
+    "lightgbm_full": {
+      "params": 18300,
+      "inference": {
+        "n_rows": 88581,
+        "mean_s": 0.14553061639890075,
+        "std_s": 0.00840021596907069,
+        "throughput_rows_per_s": 608676.0448894043,
+        "per_row_ms": 0.0016429100642225845,
+        "n_repeats": 5
+      },
+      "peak_memory_gb": null,
+      "model_size": null
+    }
+  },
+  "diffusion_generator": {
+    "training_time_note": "diffusion generator trained in AG-012-B Phase 3 (~25 min on CPU for 100 epochs, ~12K fraud rows)",
+    "sampling_time_note": "N=10,000 samples in ~10 sec on CPU",
+    "on_inference_path": false,
+    "note": "Diffusion generator is training-time only. Inference uses the unified model without the generator."
+  }
+}

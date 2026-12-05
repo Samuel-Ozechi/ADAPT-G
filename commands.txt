@@ -1,7 +1,25 @@
-python scripts/measure_efficiency.py \
-  --config configs/base.yaml \
-  --config configs/data/ieee_cis.yaml \
-  --cache-dir cache/ieee_cis_4win \
-  --unified-run runs/unified-2026-11-28-153756-3fbb8b \
-  --ablation-run runs/ablations-2026-12-02-133035-ddbf72 \
-  --batch-size 256
+(.venv) samuel@optimusprime:~/ADAPT-G$ python scripts/measure_efficiency.py   --config configs/base.yaml   --config configs/data/ieee_cis.yaml   --cache-dir cache/ieee_cis_4win   --unified-run runs/unified-2026-11-28-153756-3fbb8b   --ablation-run runs/ablations-2026-12-02-133035-ddbf72   --batch-size 256
+{"ts": "2026-12-05T12:31:37.663134+00:00", "level": "INFO", "logger": "adapt_g.efficiency", "msg": "hardware: device=cuda, gpu=NVIDIA GeForce RTX 5060 Ti, cpu=x86_64", "run_id": "efficiency-2026-12-05-123137-3510f1", "ticket": "AG-018"}
+{"ts": "2026-12-05T12:31:54.502345+00:00", "level": "INFO", "logger": "adapt_g.efficiency", "msg": "measuring attention_fusion...", "run_id": "efficiency-2026-12-05-123137-3510f1"}
+{"ts": "2026-12-05T12:35:32.336689+00:00", "level": "INFO", "logger": "adapt_g.efficiency", "msg": "measuring no_graph...", "run_id": "efficiency-2026-12-05-123137-3510f1"}
+{"ts": "2026-12-05T12:40:11.903069+00:00", "level": "INFO", "logger": "adapt_g.efficiency", "msg": "measuring no_temporal...", "run_id": "efficiency-2026-12-05-123137-3510f1"}
+{"ts": "2026-12-05T12:43:38.237439+00:00", "level": "INFO", "logger": "adapt_g.efficiency", "msg": "measuring full...", "run_id": "efficiency-2026-12-05-123137-3510f1"}
+{"ts": "2026-12-05T12:46:48.989534+00:00", "level": "INFO", "logger": "adapt_g.efficiency", "msg": "measuring LightGBM models...", "run_id": "efficiency-2026-12-05-123137-3510f1"}
+
+=== Efficiency Report ===
+Hardware: cuda
+  GPU: NVIDIA GeForce RTX 5060 Ti (15.5 GB)
+  CPU: x86_64 (24 cores)
+  RAM: unknown
+
+Model                      Params     Throughput      Latency       Size
+                                        (rows/s)     (ms/row)       (MB)
+attention_fusion            28738           2048       0.4882        n/a
+no_graph                    21825           1587       0.6300        n/a
+no_temporal                  8897           2152       0.4647        n/a
+full                        28545           2326       0.4299        0.1
+lightgbm_compact            18300        1587234       0.0006        n/a
+lightgbm_full               18300         608676       0.0016        n/a
+
+Diffusion generator: offline (training-time only), not on inference path
+Wrote efficiency report to runs/efficiency-2026-12-05-123137-3510f1
