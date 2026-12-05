@@ -1,0 +1,111 @@
+{
+  "run_id": "seed-variance-2026-12-03-161028-e9cef8",
+  "tag": "unknown",
+  "created_utc": "2026-12-03T17:49:18.255052+00:00",
+  "git_commit": "8e18b8b6d29f18d1e58fd82216b3fc7e05702326",
+  "config_hash": "80e0bab28ef12b5b",
+  "config": {
+    "project": {
+      "name": "adapt-g",
+      "seed": 42
+    },
+    "paths": {
+      "data_raw": "data/raw/ieee_cis",
+      "runs": "runs"
+    },
+    "logging": {
+      "level": "INFO",
+      "json": true
+    },
+    "data": {
+      "transaction_file": "train_transaction.csv",
+      "identity_file": "train_identity.csv",
+      "id_column": "TransactionID",
+      "target_column": "isFraud",
+      "time_column": "TransactionDT"
+    },
+    "split": {
+      "train_end_q": 0.8,
+      "val_end_q": 0.9
+    },
+    "fields": {
+      "card": [
+        "card1",
+        "card2",
+        "card3",
+        "card4",
+        "card5",
+        "card6"
+      ],
+      "address": [
+        "addr1",
+        "addr2"
+      ],
+      "email": [
+        "P_emaildomain",
+        "R_emaildomain"
+      ],
+      "vesta_c": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14"
+      ],
+      "vesta_d": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15"
+      ],
+      "vesta_m": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6",
+        "M7",
+        "M8",
+        "M9"
+      ],
+      "vesta_v_prefix": "V",
+      "identity_prefix": "id_",
+      "device": [
+        "DeviceType",
+        "DeviceInfo"
+      ]
+    }
+  },
+  "dataset_version": "ieee_cis",
+  "split_boundaries": null,
+  "synthetic_fixture": false,
+  "extra": {
+    "ticket": "AG-017",
+    "seeds": [
+      0,
+      1,
+      2
+    ]
+  }
+}

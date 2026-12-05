@@ -43,9 +43,17 @@ def _train_and_evaluate(seed: int, cfg, args, logger) -> dict:
 
     cache_dir = Path(args.cache_dir)
     collate = collate_fn_factory(2)
-    train_ds = UnifiedDataset(cache_dir, "train")
-    val_ds = UnifiedDataset(cache_dir, "val")
-    test_ds = UnifiedDataset(cache_dir, "test")
+
+    # Support both cache layouts: 3-fold (train/val/test) and four-window
+    # (W0/W1/W2/W3) where W2 is detector-validation and W3 is test.
+    if (cache_dir / "train").exists():
+        train_fold, val_fold, test_fold = "train", "val", "test"
+    else:
+        train_fold, val_fold, test_fold = "W0", "W2", "W3"
+
+    train_ds = UnifiedDataset(cache_dir, train_fold)
+    val_ds = UnifiedDataset(cache_dir, val_fold)
+    test_ds = UnifiedDataset(cache_dir, test_fold)
     train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, collate_fn=collate)
     val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, collate_fn=collate)
     test_loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False, collate_fn=collate)
@@ -120,7 +128,10 @@ def _train_and_evaluate(seed: int, cfg, args, logger) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default="configs/base.yaml")
+    ap.add_argument(
+        "--config", action="append", default=None,
+        help="YAML config to load; repeat to deep-merge configs in order",
+    )
     ap.add_argument("--extra-config", action="append", default=[])
     ap.add_argument("--cache-dir", default="cache/ieee_cis_4win")
     ap.add_argument("--seeds", default="0,1,2")
@@ -132,7 +143,9 @@ def main() -> None:
     ap.add_argument("--patience", type=int, default=3)
     args = ap.parse_args()
 
-    cfg = load_config(args.config, *args.extra_config)
+    config_paths = args.config or ["configs/base.yaml"]
+    config_paths.extend(args.extra_config)
+    cfg = load_config(*config_paths)
     run_id = new_run_id("seed-variance")
     run_dir = Path(cfg["paths"]["runs"]) / run_id
     logger = get_logger("adapt_g.seed_variance", run_dir / "run.log",
