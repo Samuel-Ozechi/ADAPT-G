@@ -1,4 +1,10 @@
-((.venv) ) apple@apples-MacBook-Pro ADAPT-G % python experiments/02_evolution_replay_smoke.py \
-  --data experiments/data/paysim/paysim.csv
+(.venv) samuel@optimusprime:~/ADAPT-G$ python experiments/02_evolution_replay_smoke.py   --data experiments/data/paysim/paysim.csv
 ✓ Found PaySim at experiments/data/paysim/paysim.csv
 W0 fraud: 2781, W1 fraud: 2728, W2 fraud: 2704
+
+W2 PR-AUC:
+  W1-only:        0.9650
+  W1 + W0 replay: 0.9595
+  Improvement:    -0.0055
+
+✗ FAIL: Replay does not help. Try Elliptic++ or adjust replay ratio.

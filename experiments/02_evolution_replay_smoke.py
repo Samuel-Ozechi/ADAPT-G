@@ -22,20 +22,43 @@ from sklearn.preprocessing import StandardScaler
 
 DEFAULT_PAYSIM_PATH = Path(__file__).parent / "data" / "paysim.csv"
 
+KAGGLE_DATASET = "ealaxi/paysim1"
+KAGGLE_CSV_NAME = "PS_20174392719_1491204439457_log.csv"
+
 def ensure_paysim(path):
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         print(f"✓ Found PaySim at {path}")
         return path
-    print("=" * 70)
-    print("PaySim dataset not found.")
-    print("Manual step required (Kaggle login):")
-    print("  1. Go to: https://www.kaggle.com/datasets/ealaxi/paysim1")
-    print("  2. Download PS_20174392719_1491204439457_log.csv")
-    print(f"  3. Rename it to: {path.name}")
-    print(f"  4. Place it at: {path.resolve()}")
-    print("=" * 70)
-    sys.exit(1)
+
+    # Try automatic download via kagglehub (works anonymously for this dataset).
+    print(f"PaySim not found at {path}. Attempting automatic download...")
+    try:
+        import shutil
+        import kagglehub
+        src_dir = Path(kagglehub.dataset_download(KAGGLE_DATASET))
+        src_csv = src_dir / KAGGLE_CSV_NAME
+        if not src_csv.exists():
+            # Fall back to the first CSV in the downloaded directory.
+            candidates = sorted(src_dir.glob("*.csv"))
+            if not candidates:
+                raise FileNotFoundError(f"no CSV in downloaded dataset: {src_dir}")
+            src_csv = candidates[0]
+        shutil.copyfile(src_csv, path)
+        print(f"✓ Downloaded PaySim to {path}")
+        return path
+    except Exception as exc:
+        print(f"Automatic download failed: {exc}")
+        print("=" * 70)
+        print("PaySim dataset not found.")
+        print("Manual step required (Kaggle login):")
+        print("  1. Go to: https://www.kaggle.com/datasets/ealaxi/paysim1")
+        print(f"  2. Download {KAGGLE_CSV_NAME}")
+        print(f"  3. Rename it to: {path.name}")
+        print(f"  4. Place it at: {path.resolve()}")
+        print("  5. Or install kagglehub: pip install kagglehub")
+        print("=" * 70)
+        sys.exit(1)
 
 def load_windows(path):
     df = pd.read_csv(path)
