@@ -26,7 +26,7 @@ RUNS = {
     "ablations": "ablations-2026-12-02-133035-ddbf72",
     "error_analysis": "error-analysis-2026-12-03-154224-77da39",
     "seed_variance": "seed-variance-2026-12-05-095016-ddf83c",
-    "extrapolation_near": "generator-extrapolation-2026-12-01-163933-f93ee8",
+    "extrapolation_near": "generator-extrapolation-2026-12-05-130822-2ebe33",
     "extrapolation_far": "generator-extrapolation-far-2026-12-01-171539-060328",
     "robustness": "robustness-2026-12-02-103446-57dd10",
     "efficiency": "efficiency-2026-12-05-123137-3510f1",
@@ -123,8 +123,8 @@ def fig_training_curve(runs_dir: Path, out_path: Path) -> None:
 # Figure 3: Extrapolation horizon
 # ----------------------------------------------------------------------
 def fig_extrapolation_horizon(runs_dir: Path, out_path: Path) -> None:
-    near = _load(runs_dir, "extrapolation_near", "phase3_report.json")
-    far = _load(runs_dir, "extrapolation_far", "phase4_report.json")
+    near = _load(runs_dir, "extrapolation_near", "near_future_report.json")
+    far = _load(runs_dir, "extrapolation_far", "far_future_report.json")
 
     methods = ["smote", "copula", "diffusion"]
     w1_gaps = [near["extrapolation_gaps"][m]["gap"] for m in methods]

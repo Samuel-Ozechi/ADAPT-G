@@ -1,0 +1,9 @@
+{"ts": "2026-12-05T13:08:29.530867+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "W0: 354324 rows (11988 fraud), W1: 59054 rows (2550 fraud)", "run_id": "generator-extrapolation-2026-12-05-130822-2ebe33", "ticket": "AG-012-B-near-future"}
+{"ts": "2026-12-05T13:08:29.559032+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "generator feature dim: 46", "run_id": "generator-extrapolation-2026-12-05-130822-2ebe33"}
+{"ts": "2026-12-05T13:08:29.559087+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "training copula on W0 fraud...", "run_id": "generator-extrapolation-2026-12-05-130822-2ebe33"}
+{"ts": "2026-12-05T13:08:29.565738+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "training diffusion on W0 fraud (100 epochs)...", "run_id": "generator-extrapolation-2026-12-05-130822-2ebe33"}
+{"ts": "2026-12-05T13:08:55.257810+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "evaluating: W0 real only (weighted)", "run_id": "generator-extrapolation-2026-12-05-130822-2ebe33"}
+{"ts": "2026-12-05T13:09:02.351786+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "evaluating: W0 + SMOTE", "run_id": "generator-extrapolation-2026-12-05-130822-2ebe33"}
+{"ts": "2026-12-05T13:10:09.785510+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "evaluating: W0 + copula", "run_id": "generator-extrapolation-2026-12-05-130822-2ebe33"}
+{"ts": "2026-12-05T13:10:18.955128+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "evaluating: W0 + diffusion", "run_id": "generator-extrapolation-2026-12-05-130822-2ebe33"}
+{"ts": "2026-12-05T13:10:29.451194+00:00", "level": "INFO", "logger": "adapt_g.ag012b", "msg": "Near-future run complete: GO-WITH-CAUTION: diffusion gives small positive lift (+0.0166). Proceed to the far-future run but temper claims.", "run_id": "generator-extrapolation-2026-12-05-130822-2ebe33", "ticket": "AG-012-B"}

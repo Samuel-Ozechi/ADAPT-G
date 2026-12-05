@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{Ablation study (W3 test set, mean over 3 seeds where available).}
+\label{tab:ablation}
+\begin{tabular}{lrrrrrr}
+\toprule
+Variant & Params & PR-AUC & ROC-AUC & Precision & Recall & F1 \\
+\midrule
+full & 28,545 & 0.1099 & 0.7129 & 0.1667 & 0.0217 & 0.0384 \\
+no\_graph & 21,825 & 0.1214 & 0.7386 & 0.1480 & 0.3970 & 0.2156 \\
+no\_temporal & 8,897 & 0.0940 & 0.6807 & 0.1343 & 0.3584 & 0.1954 \\
+attention\_fusion & 28,738 & 0.1216 & 0.7416 & 0.1503 & 0.3954 & 0.2179 \\
+deterministic\_head & 28,545 & 0.1156 & 0.7382 & 0.1477 & 0.3753 & 0.2120 \\
+\bottomrule
+\end{tabular}
+\end{table}

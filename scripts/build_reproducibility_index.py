@@ -63,25 +63,25 @@ CLAIM_INDEX = [
     # ---- AG-012-B Phase 3: Near-future extrapolation ----
     {"claim": "Diffusion extrapolation gap on W1 is +0.0166",
      "section": "Results → Extrapolation",
-     "source": {"run": "generator-extrapolation-2026-12-01-163933-f93ee8",
-                "file": "phase3_report.json"},
+     "source": {                "run": "generator-extrapolation-2026-12-05-130822-2ebe33",
+                "file": "near_future_report.json"},
      "metric_path": "extrapolation_gaps.diffusion.gap"},
     {"claim": "SMOTE extrapolation gap on W1 is +0.0134",
      "section": "Results → Extrapolation",
-     "source": {"run": "generator-extrapolation-2026-12-01-163933-f93ee8",
-                "file": "phase3_report.json"},
+     "source": {                "run": "generator-extrapolation-2026-12-05-130822-2ebe33",
+                "file": "near_future_report.json"},
      "metric_path": "extrapolation_gaps.smote.gap"},
 
     # ---- AG-012-B Phase 4: Far-future ----
     {"claim": "Diffusion extrapolation gap on W3 is -0.0100",
      "section": "Results → Extrapolation",
      "source": {"run": "generator-extrapolation-far-2026-12-01-171539-060328",
-                "file": "phase4_report.json"},
+                "file": "far_future_report.json"},
      "metric_path": "gaps_W3.diffusion"},
     {"claim": "Diffusion survival ratio is -0.605",
      "section": "Results → Extrapolation",
      "source": {"run": "generator-extrapolation-far-2026-12-01-171539-060328",
-                "file": "phase4_report.json"},
+                "file": "far_future_report.json"},
      "metric_path": "decay.diffusion.survival_ratio"},
 
     # ---- AG-015: Robustness ----

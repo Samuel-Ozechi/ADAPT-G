@@ -1,0 +1,1 @@
+GO-WITH-CAUTION: diffusion gives small positive lift (+0.0166). Proceed to the far-future run but temper claims.

@@ -15,7 +15,7 @@ Usage:
     --config configs/data/ieee_cis.yaml \
     --cache-dir cache/ieee_cis_4win \
     --unified-run runs/unified-2026-11-28-153756-3fbb8b \
-    --generator-run runs/generator-extrapolation-2026-12-01-163933-f93ee8 \
+    --generator-run runs/generator-extrapolation-2026-12-05-130822-2ebe33 \
     --variants no_graph,no_temporal,attention_fusion,deterministic_head
 """
 from __future__ import annotations

@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Efficiency: throughput, latency, and size on RTX 5060 Ti.}
+\label{tab:efficiency}
+\begin{tabular}{lrrr}
+\toprule
+Model & Params & Throughput (rows/s) & Latency (ms/row) \\
+\midrule
+attention\_fusion & 28,738 & 2,048 & 0.4882 \\
+no\_graph & 21,825 & 1,587 & 0.6300 \\
+no\_temporal & 8,897 & 2,152 & 0.4647 \\
+full & 28,545 & 2,326 & 0.4299 \\
+lightgbm\_compact & 18,300 & 1,587,234 & 0.0006 \\
+lightgbm\_full & 18,300 & 608,676 & 0.0016 \\
+\bottomrule
+\end{tabular}
+\end{table}

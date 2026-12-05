@@ -1,0 +1,225 @@
+{
+  "entries": [
+    {
+      "claim": "LightGBM achieves PR-AUC 0.542 on test",
+      "section": "Results \u2192 Tabular baselines",
+      "source_run": "baseline-2026-11-13-104140-4a00ae",
+      "source_file": "runs/baseline-2026-11-13-104140-4a00ae/baseline_table.json",
+      "metric_path": "pr_auc",
+      "resolved_value": 0.5418591214902273,
+      "status": "verified"
+    },
+    {
+      "claim": "LogReg achieves PR-AUC 0.178 on test",
+      "section": "Results \u2192 Tabular baselines",
+      "source_run": "baseline-2026-11-13-104140-4a00ae",
+      "source_file": "runs/baseline-2026-11-13-104140-4a00ae/baseline_table.json",
+      "metric_path": "pr_auc",
+      "resolved_value": 0.1776462348286646,
+      "status": "verified"
+    },
+    {
+      "claim": "Temporal Transformer achieves PR-AUC 0.106 on validation",
+      "section": "Results \u2192 Temporal baseline",
+      "source_run": "transformer-2026-11-13-131620-b6fb3a",
+      "source_file": "runs/transformer-2026-11-13-131620-b6fb3a/evaluation/temporal/evaluation_report.json",
+      "metric_path": "validation.ranking.pr_auc",
+      "resolved_value": 0.10561364430915926,
+      "status": "verified"
+    },
+    {
+      "claim": "GNN-only achieves PR-AUC 0.068 on test",
+      "section": "Results \u2192 Graph baseline",
+      "source_run": "gnn-2026-11-19-105931-e3398d",
+      "source_file": "runs/gnn-2026-11-19-105931-e3398d/evaluation/gnn/evaluation_report.json",
+      "metric_path": "test.ranking.pr_auc",
+      "resolved_value": 0.0682434205958396,
+      "status": "verified"
+    },
+    {
+      "claim": "Unified full model achieves PR-AUC 0.110 on test",
+      "section": "Results \u2192 Unified model",
+      "source_run": "unified-2026-11-28-153756-3fbb8b",
+      "source_file": "runs/unified-2026-11-28-153756-3fbb8b/evaluation/unified/max_f1/evaluation_report.json",
+      "metric_path": "test.ranking.pr_auc",
+      "resolved_value": 0.10988267611521843,
+      "status": "verified"
+    },
+    {
+      "claim": "MC Dropout error-detection AUROC is 0.689",
+      "section": "Results \u2192 Uncertainty",
+      "source_run": "uncertainty-2026-11-28-175003-eb9189",
+      "source_file": "runs/uncertainty-2026-11-28-175003-eb9189/uncertainty_analysis.json",
+      "metric_path": "mc_dropout.error_detection.error_auroc",
+      "resolved_value": 0.6886074610276549,
+      "status": "verified"
+    },
+    {
+      "claim": "MC Dropout does not improve Brier over deterministic",
+      "section": "Results \u2192 Uncertainty",
+      "source_run": "uncertainty-2026-11-28-175003-eb9189",
+      "source_file": "runs/uncertainty-2026-11-28-175003-eb9189/uncertainty_analysis.json",
+      "metric_path": "comparison.brier_delta",
+      "resolved_value": 0.002013660967350006,
+      "status": "verified"
+    },
+    {
+      "claim": "Diffusion extrapolation gap on W1 is +0.0166",
+      "section": "Results \u2192 Extrapolation",
+      "source_run": "generator-extrapolation-2026-12-05-130822-2ebe33",
+      "source_file": "runs/generator-extrapolation-2026-12-05-130822-2ebe33/near_future_report.json",
+      "metric_path": "extrapolation_gaps.diffusion.gap",
+      "resolved_value": 0.016569570112878185,
+      "status": "verified"
+    },
+    {
+      "claim": "SMOTE extrapolation gap on W1 is +0.0134",
+      "section": "Results \u2192 Extrapolation",
+      "source_run": "generator-extrapolation-2026-12-05-130822-2ebe33",
+      "source_file": "runs/generator-extrapolation-2026-12-05-130822-2ebe33/near_future_report.json",
+      "metric_path": "extrapolation_gaps.smote.gap",
+      "resolved_value": 0.013387561414118898,
+      "status": "verified"
+    },
+    {
+      "claim": "Diffusion extrapolation gap on W3 is -0.0100",
+      "section": "Results \u2192 Extrapolation",
+      "source_run": "generator-extrapolation-far-2026-12-01-171539-060328",
+      "source_file": "runs/generator-extrapolation-far-2026-12-01-171539-060328/far_future_report.json",
+      "metric_path": "gaps_W3.diffusion",
+      "resolved_value": -0.010031877119347776,
+      "status": "verified"
+    },
+    {
+      "claim": "Diffusion survival ratio is -0.605",
+      "section": "Results \u2192 Extrapolation",
+      "source_run": "generator-extrapolation-far-2026-12-01-171539-060328",
+      "source_file": "runs/generator-extrapolation-far-2026-12-01-171539-060328/far_future_report.json",
+      "metric_path": "decay.diffusion.survival_ratio",
+      "resolved_value": -0.6054397942135391,
+      "status": "verified"
+    },
+    {
+      "claim": "20% feature missingness reduces compact LightGBM PR-AUC by 0.1336",
+      "section": "Results \u2192 Robustness",
+      "source_run": "robustness-2026-12-02-103446-57dd10",
+      "source_file": "runs/robustness-2026-12-02-103446-57dd10/robustness_report.json",
+      "metric_path": "compact_lgbm.stress.random_missing_20pct.pr_auc_delta",
+      "resolved_value": -0.13356258209880734,
+      "status": "verified"
+    },
+    {
+      "claim": "Amount noise causes -0.0016 PR-AUC",
+      "section": "Results \u2192 Robustness",
+      "source_run": "robustness-2026-12-02-103446-57dd10",
+      "source_file": "runs/robustness-2026-12-02-103446-57dd10/robustness_report.json",
+      "metric_path": "compact_lgbm.stress.gaussian_noise_amount.pr_auc_delta",
+      "resolved_value": -0.001575681265521378,
+      "status": "verified"
+    },
+    {
+      "claim": "Removing graph improves PR-AUC from 0.110 to 0.121",
+      "section": "Results \u2192 Ablations",
+      "source_run": "ablations-2026-12-02-133035-ddbf72",
+      "source_file": "runs/ablations-2026-12-02-133035-ddbf72/ablation_table.json",
+      "metric_path": "pr_auc",
+      "resolved_value": 0.12141781932329672,
+      "status": "verified"
+    },
+    {
+      "claim": "Attention fusion achieves 0.1216 PR-AUC",
+      "section": "Results \u2192 Ablations",
+      "source_run": "ablations-2026-12-02-133035-ddbf72",
+      "source_file": "runs/ablations-2026-12-02-133035-ddbf72/ablation_table.json",
+      "metric_path": "pr_auc",
+      "resolved_value": 0.12164936038380506,
+      "status": "verified"
+    },
+    {
+      "claim": "Attention fusion achieves 0.395 recall",
+      "section": "Results \u2192 Ablations",
+      "source_run": "ablations-2026-12-02-133035-ddbf72",
+      "source_file": "runs/ablations-2026-12-02-133035-ddbf72/ablation_table.json",
+      "metric_path": "recall",
+      "resolved_value": 0.3953940966590983,
+      "status": "verified"
+    },
+    {
+      "claim": "Recall on product code W is 0.000 (seed-specific)",
+      "section": "Results \u2192 Error analysis",
+      "source_run": "error-analysis-2026-12-03-154224-77da39",
+      "source_file": "runs/error-analysis-2026-12-03-154224-77da39/error_analysis.json",
+      "metric_path": "partitions.product_code.W.recall",
+      "resolved_value": 0.0,
+      "status": "verified"
+    },
+    {
+      "claim": "Recall on product code C is 0.887",
+      "section": "Results \u2192 Error analysis",
+      "source_run": "error-analysis-2026-12-03-154224-77da39",
+      "source_file": "runs/error-analysis-2026-12-03-154224-77da39/error_analysis.json",
+      "metric_path": "partitions.product_code.C.recall",
+      "resolved_value": 0.8866141732283465,
+      "status": "verified"
+    },
+    {
+      "claim": "Recall is 0.002 without identity and 0.690 with identity",
+      "section": "Results \u2192 Error analysis",
+      "source_run": "error-analysis-2026-12-03-154224-77da39",
+      "source_file": "runs/error-analysis-2026-12-03-154224-77da39/error_analysis.json",
+      "metric_path": "partitions.has_identity.0.recall",
+      "resolved_value": 0.0022727272727272726,
+      "status": "verified"
+    },
+    {
+      "claim": "PR-AUC mean\u00b1std across 3 seeds is 0.1199 \u00b1 0.0014",
+      "section": "Results \u2192 Reproducibility",
+      "source_run": "seed-variance-2026-12-05-095016-ddf83c",
+      "source_file": "runs/seed-variance-2026-12-05-095016-ddf83c/seed_variance.json",
+      "metric_path": "variance.pr_auc",
+      "resolved_value": {
+        "mean": 0.11990476369855736,
+        "std": 0.0013661352083123909,
+        "min": 0.11855740394087175,
+        "max": 0.1212889305019229,
+        "n_seeds": 3
+      },
+      "status": "verified"
+    },
+    {
+      "claim": "Recall mean\u00b1std across 3 seeds is 0.3678 \u00b1 0.1034",
+      "section": "Results \u2192 Reproducibility",
+      "source_run": "seed-variance-2026-12-05-095016-ddf83c",
+      "source_file": "runs/seed-variance-2026-12-05-095016-ddf83c/seed_variance.json",
+      "metric_path": "variance.recall",
+      "resolved_value": {
+        "mean": 0.3678235484917289,
+        "std": 0.10344929045896425,
+        "min": 0.24878365228673371,
+        "max": 0.43593902043464156,
+        "n_seeds": 3
+      },
+      "status": "verified"
+    },
+    {
+      "claim": "Attention fusion throughput is 2,048 rows/s",
+      "section": "Results \u2192 Efficiency",
+      "source_run": "efficiency-2026-12-05-123137-3510f1",
+      "source_file": "runs/efficiency-2026-12-05-123137-3510f1/efficiency_report.json",
+      "metric_path": "models.attention_fusion.inference.throughput_rows_per_s",
+      "resolved_value": 2048.1784298781317,
+      "status": "verified"
+    },
+    {
+      "claim": "LightGBM compact throughput is 1,587,234 rows/s",
+      "section": "Results \u2192 Efficiency",
+      "source_run": "efficiency-2026-12-05-123137-3510f1",
+      "source_file": "runs/efficiency-2026-12-05-123137-3510f1/efficiency_report.json",
+      "metric_path": "models.lightgbm_compact.inference.throughput_rows_per_s",
+      "resolved_value": 1587233.837728248,
+      "status": "verified"
+    }
+  ],
+  "n_claims": 23,
+  "n_missing": 0
+}
