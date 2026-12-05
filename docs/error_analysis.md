@@ -27,3 +27,32 @@ attention fusion.
 
 ## No test-set tuning
 Thresholds are W2-selected. Test is used only for evaluation.
+
+## Verification: product-code recall failure is real, not a bug
+
+The W3 test set has:
+- W: 69,468 rows, 1,293 frauds (42% of all test frauds, 78% of test rows)
+- C:  9,388 rows, 1,270 frauds (41% of test frauds)
+- R:  4,190 rows,   212 frauds
+- S:  2,973 rows,   144 frauds
+- H:  2,562 rows,   164 frauds
+
+W fraud scores: min=0.1048, max=0.1783, mean=0.1264.
+Classification threshold: 0.179.
+
+**Every W fraud scores below threshold.** Maximum W fraud score (0.1783)
+is 0.0007 below the threshold. This is not a rounding artefact — it is a
+structural property of the model.
+
+### Why this happens
+The model's single decision threshold is calibrated to maximize F1 on
+validation, where fraud rate averages ~3.5%. But W has fraud rate 1.86%,
+C has 13.53%. A single threshold cannot serve both regimes. The model
+correctly learns to flag C-like frauds and correctly learns to *not*
+flag W-like frauds, because flagging them would generate too many FPs
+given W's low base rate.
+
+### Paper framing
+"Recall 0.395" must be reported as "concentrated in product code C;
+0.000 on product code W". This is a stronger finding than a weak
+overall number, and it is the paper's sharpest limitation.

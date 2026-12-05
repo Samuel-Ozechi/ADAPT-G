@@ -1,47 +1,5 @@
-(.venv) samuel@optimusprime:~/ADAPT-G$ python -c "
-import pandas as pd
-preds = pd.read_csv('runs/ablations-2026-12-02-133035-ddbf72/preds/attention_fusion/test.csv')
-import numpy as np
-from adapt_g.config import load_config
-from adapt_g.data.loader import join_identity, load_identity, load_transactions
-from adapt_g.data.splits import four_window_split
-
-cfg = load_config('configs/base.yaml', 'configs/data/ieee_cis.yaml')
-dcfg = cfg['data']
-txn = load_transactions('data/raw/ieee_cis', dcfg['transaction_file'])
-ident = load_identity('data/raw/ieee_cis', dcfg['identity_file'])
-df = join_identity(txn, ident, dcfg['id_column'])
-_, _, _, W3, _ = four_window_split(df, time_col=dcfg['time_column'],
-    id_col=dcfg['id_column'], target_col=dcfg['target_column'])
-w3 = W3[['TransactionID', 'ProductCD', 'isFraud']].merge(
-    preds[['TransactionID', 'y_score']], on='TransactionID')
-print('ProductCD distribution in W3:')
-print(w3['ProductCD'].value_counts())
-print()
-print('Fraud distribution by ProductCD:')
-print(w3.groupby('ProductCD')['isFraud'].agg(['sum', 'count', 'mean']))
-print()
-w_fraud = w3[(w3['ProductCD'] == 'W') & (w3['isFraud'] == 1)]
-print(f'W frauds: {len(w_fraud)}')
-print(f'W fraud scores: min={w_fraud[\"y_score\"].min():.4f}, max={w_fraud[\"y_score\"].max():.4f}, mean={w_fraud[\"y_score\"].mean():.4f}')
-"
-ProductCD distribution in W3:
-ProductCD
-W    69468
-C     9388
-R     4190
-S     2973
-H     2562
-Name: count, dtype: int64
-
-Fraud distribution by ProductCD:
-            sum  count      mean
-ProductCD                       
-C          1270   9388  0.135279
-H           164   2562  0.064012
-R           212   4190  0.050597
-S           144   2973  0.048436
-W          1293  69468  0.018613
-
-W frauds: 1293
-W fraud scores: min=0.1048, max=0.1783, mean=0.1264
+python scripts/measure_seed_variance.py \
+  --config configs/base.yaml \
+  --config configs/data/ieee_cis.yaml \
+  --cache-dir cache/ieee_cis_4win \
+  --seeds 0,1,2
