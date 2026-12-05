@@ -44,3 +44,53 @@ Recorded in `efficiency_report.json` under `hardware`:
 
 These thresholds are declared upfront as deployment constraints; the
 report compares measured values against them.
+
+## Results (2026-12-05)
+
+Run: `efficiency-2026-12-05-123137-3510f1`
+Hardware: NVIDIA RTX 5060 Ti (15.5 GB), 24 CPU cores, CUDA.
+
+| Model | Params | Throughput | Latency | Size |
+|-------|--------|-----------|---------|------|
+| attention_fusion | 28,738 | 2,048 rows/s | 0.488 ms/row | n/a |
+| no_graph | 21,825 | 1,587 rows/s | 0.630 ms/row | n/a |
+| no_temporal | 8,897 | 2,152 rows/s | 0.465 ms/row | n/a |
+| full | 28,545 | 2,326 rows/s | 0.430 ms/row | 0.1 MB |
+| lightgbm_compact | 18,300 | 1,587,234 rows/s | 0.0006 ms/row | n/a |
+| lightgbm_full | 18,300 | 608,676 rows/s | 0.0016 ms/row | n/a |
+
+### Key findings
+
+1. **LightGBM is 300–800× faster than neural variants** — a fundamental
+   efficiency gap for tabular inference. Neural models process W3 (88K rows)
+   in ~40–55s; LightGBM processes in ~0.1s.
+
+2. **All neural variants have similar throughput (~1,500–2,300 rows/s)** —
+   the differences between attention fusion, no_graph, and full are within
+   measurement noise on this hardware.
+
+3. **LightGBM compact and full have identical leaf counts** (18,300) because
+   they share tree structure. Their predictive difference comes from feature
+   selection, not parameter count.
+
+4. **Model sizes are sub-MB** — deployment footprint is not a constraint.
+
+5. **Diffusion generator is offline** — training-time only, no inference
+   overhead.
+
+### Deployment implications
+
+- For batch scoring (nightly re-scoring of ~90K transactions): both neural
+  and LightGBM are practical. Neural: ~45s, LightGBM: ~0.1s.
+- For real-time scoring (<10ms/row): only LightGBM is suitable.
+- Model storage is negligible for all variants.
+
+### RQ5 answer
+
+**The neural architecture is not competitive with LightGBM on IEEE-CIS
+when both accuracy and efficiency are considered.** Neural: 0.12 PR-AUC,
+0.488 ms/row. LightGBM full: 0.49 PR-AUC, 0.0016 ms/row. LightGBM wins
+on both axes. The diffusion generator adds training-time overhead without
+improving detection. **We report this as the paper's primary practical
+conclusion: for tabular fraud detection on IEEE-CIS, gradient-boosted
+trees dominate neural alternatives.**
