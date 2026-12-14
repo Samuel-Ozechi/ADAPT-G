@@ -124,7 +124,9 @@ def load_ieee(root: Path) -> pd.DataFrame:
     if id_path.exists():
         identity = pd.read_csv(id_path, low_memory=False)
         tx = tx.merge(identity, on="TransactionID", how="left", validate="one_to_one")
-    tx = tx.sort_values(["TransactionDT", "TransactionID"], kind="mergesort").reset_index(drop=True)
+    # Merging the wide transaction and identity tables can leave many small
+    # pandas blocks. Copy once to consolidate them before adding derived fields.
+    tx = tx.sort_values(["TransactionDT", "TransactionID"], kind="mergesort").reset_index(drop=True).copy()
     tx["event_time"] = pd.to_numeric(tx["TransactionDT"], errors="coerce")
     tx["label"] = pd.to_numeric(tx["isFraud"], errors="coerce").fillna(0).astype(int)
     tx["row_id"] = tx["TransactionID"].astype("int64")
@@ -231,7 +233,7 @@ def make_preprocessor(frame: pd.DataFrame, feature_cols: list[str]) -> ColumnTra
         transformers.append(("num", num_pipe, numeric))
     if categorical:
         cat_pipe = Pipeline([
-            ("imputer", SimpleImputer(strategy="most_frequent")),
+            ("imputer", SimpleImputer(missing_values=pd.NA, strategy="most_frequent")),
             ("onehot", OneHotEncoder(handle_unknown="ignore", min_frequency=25, max_categories=40,
                                      sparse_output=True)),
         ])
