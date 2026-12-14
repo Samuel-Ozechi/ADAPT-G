@@ -4,3 +4,6 @@ python experiments/11_rq1_transformer_encoder.py \
   --holdout-typology fan_in \
   --epochs 100 \
   --pretrain-epochs 40
+
+
+  data: https://drive.google.com/drive/folders/16PGckXTbU_bRi86o_7CfeFJ40zkaINsS?usp=sharing
